@@ -1,11 +1,11 @@
 // ==UserScript==
-// @name         GitHub 中文化插件 · AI男神离线版
+// @name         GitHub 中文化插件 · 离线版
 // @namespace    https://github.com/Eruditi/github-chinese-offline
 // @description  中文化 GitHub 界面（离线内化版：词库已内置，无需联网加载）。原作者为楼教主(http://www.52cik.com/)、沙漠之子。
-// @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog); 2026, AI男神 (离线内化改造)
+// @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog); 2026, 离线内化改造
 // @icon         https://github.githubassets.com/pinned-octocat.svg
 // @version      1.1.1-2026-12-04
-// @author       沙漠之子 / AI男神（离线内化改造）
+// @author       沙漠之子 / 离线内化改造
 // @license      GPL-3.0
 // @match        https://github.com/*
 // @match        https://skills.github.com/*
@@ -23,7 +23,7 @@
 // ==/UserScript==
 
 // ----------------------------------------------------------------------------
-// AI男神离线内化版 · 改造说明
+// 离线内化版 · 改造说明
 // - 原脚本的 @require 远程词库已改为完整内联，彻底摆脱 greasyfork.org 依赖
 // - 已移除 @updateURL / @downloadURL，避免油猴自动更新覆盖内化改造
 // - 原作者版权声明与 GPL-3.0 许可证依原样保留，本改造版同样遵循 GPL-3.0
