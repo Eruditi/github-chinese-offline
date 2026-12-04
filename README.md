@@ -1,5 +1,7 @@
 # GitHub 中文化插件 · AI男神离线版
 
+![效果图](screenshot.png)
+
 中文化 GitHub 界面的油猴（Tampermonkey）用户脚本 **离线内化版**：词库已完整内置到脚本里，安装后**无需再联网加载远程词库**。
 
 - 原作者：楼教主（http://www.52cik.com/）、沙漠之子（https://maboloshi.github.io/Blog）
