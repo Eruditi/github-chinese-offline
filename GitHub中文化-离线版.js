@@ -28,7 +28,7 @@
 // - 已移除 @updateURL / @downloadURL，避免油猴自动更新覆盖内化改造
 // - 原作者版权声明与 GPL-3.0 许可证依原样保留，本改造版同样遵循 GPL-3.0
 // - v1.1.0：修复登录态判页失败导致仓库专属词条全漏（URL 路径兜底 + 全库静态索引）
-// - v1.1.1：document-start 抢设 lang=zh-CN + translate=no，屏蔽浏览器内置翻译弹窗
+// - v1.1.1 曾抢设 lang=zh-CN + translate=no 屏蔽浏览器翻译弹窗；本次改动已移除该屏蔽，交由浏览器自行处理
 // ----------------------------------------------------------------------------
 
 /*******************************************************************************
@@ -31165,39 +31165,6 @@ I18N["zh-CN"]["repository/agents"] = {
 (function (window, document, undefined) {
     'use strict';
 
-    /**
-     * 屏蔽浏览器内置翻译弹窗（Chrome/Edge）
-     * 浏览器依据 <html lang="en"> 决定是否弹「翻译此页」；document-end 注入太晚，
-     * 故提前到 document-start，并持续守护 lang / translate，防止被解析或 React 改回。
-     */
-    function forceChineseDocumentLang() {
-        const root = document.documentElement;
-        if (!root) return false;
-        if (root.getAttribute('lang') !== 'zh-CN') root.setAttribute('lang', 'zh-CN');
-        if (root.getAttribute('translate') !== 'no') root.setAttribute('translate', 'no');
-        return true;
-    }
-
-    let langGuardObserver = null;
-    function ensureLangGuard() {
-        if (!forceChineseDocumentLang() || langGuardObserver) return;
-        langGuardObserver = new MutationObserver(forceChineseDocumentLang);
-        langGuardObserver.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['lang', 'translate']
-        });
-    }
-    ensureLangGuard();
-    if (!document.documentElement) {
-        const earlyObserver = new MutationObserver(() => {
-            if (document.documentElement) {
-                earlyObserver.disconnect();
-                ensureLangGuard();
-            }
-        });
-        earlyObserver.observe(document, { childList: true });
-    }
-
     const lang = I18N.zh ? 'zh' : 'zh-CN'; // 设置默认语言
     let page;
     let enable_RegExp = GM_getValue("enable_RegExp", 1);
@@ -32083,19 +32050,10 @@ I18N["zh-CN"]["repository/agents"] = {
     }
 
     /**
-     * 初始化并保护中文语言环境
-     */
-    function initLangEnv() {
-        // document-start 阶段已启动守护，这里只做补强（防止早段 observer 未挂上）
-        ensureLangGuard();
-    }
-
-    /**
      * init 函数：初始化翻译功能。
      */
     function init() {
         setupReactGlobalNavTranslation();
-        initLangEnv();
 
         // 获取当前页面的翻译规则
         page = getPage();
