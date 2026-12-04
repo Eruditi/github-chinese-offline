@@ -9789,6 +9789,7 @@ I18N["zh-CN"]["repository"] = { // 仓库页面 /<user-name>/<repo-name>/
             "Enter a valid URL": "请输入有效的 URL",
             "Use your GitHub Pages website": "使用您的 GitHub Pages 站点",
             "Topics": "主题",
+                "Add topics": "添加主题",
                 "(press backspace or delete to remove)": "（按退格键或删除键移除）",
             "(separate with spaces)": "（空格分隔）",
             "Suggested:": "建议：",
@@ -31679,6 +31680,21 @@ I18N["zh-CN"]["repository/agents"] = {
             I18N.conf.reIgnoreClass.test(node.className) ||
             I18N.conf.reIgnoreTag.includes(node.tagName) ||
             (node.getAttribute && I18N.conf.reIgnoreItemprop.test(node.getAttribute("itemprop")))
+        ) {
+            // #__primerPortalRoot__ 是 React 弹窗的统一挂载点（含“编辑仓库简述”对话框）。
+            // 相关词条已就绪，若在此整块跳过会导致弹窗内文字全部漏翻。
+            // 这里只穿透容器本身、继续遍历其子节点；顶部导航浮层由下方检查继续排除。
+            if (node.id !== '__primerPortalRoot__') {
+                return;
+            }
+        }
+
+        // 顶部导航浮层（搜索建议、菜单、tooltip）由专门逻辑处理，避免误翻。
+        // 仅对 portal 内的元素节点判断，主文档节点不受影响。
+        if (node.nodeType === Node.ELEMENT_NODE &&
+            node.id !== '__primerPortalRoot__' &&
+            node.closest?.('#__primerPortalRoot__') &&
+            isReactGlobalNavPortalNode(node)
         ) {
             return;
         }
