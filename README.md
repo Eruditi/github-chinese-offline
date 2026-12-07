@@ -14,12 +14,15 @@
 - **关闭自动更新**：已移除 `@updateURL` / `@downloadURL`，避免油猴自动更新把内化改造覆盖回远程版。
 - 版权声明与 GPL-3.0 许可证依原样保留。
 
+**English**: An offline-localized Tampermonkey userscript that translates the GitHub interface into Chinese — the full dictionary is inlined in the script, so it works completely without network access. Based on the original by 沙漠之子 (maboloshi) & 楼教主 (52cik), GPL-3.0.
+
 ## 安装
 
-1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 浏览器扩展。
-2. 下载本仓库的 [`GitHub中文化-离线版.js`](GitHub中文化-离线版.js)。
-3. 打开 Tampermonkey 面板 → 「添加新脚本」→ 把文件内容整段粘贴进去 → 保存（或直接把 `.js` 文件拖进浏览器让 Tampermonkey 安装）。
-4. 访问 GitHub，界面即中文化。
+**一键安装**：安装 [Tampermonkey](https://www.tampermonkey.net/) 扩展后，点开 [`GitHub中文化-离线版.user.js`](GitHub中文化-离线版.user.js)，Tampermonkey 会自动弹出安装页，确认即可。
+
+**手动安装**：下载本仓库的 [`GitHub中文化-离线版.user.js`](GitHub中文化-离线版.user.js)，打开 Tampermonkey 面板 → 「添加新脚本」→ 粘贴整段内容 → 保存。
+
+安装后访问 GitHub，界面即中文化。
 
 ## 版本
 
