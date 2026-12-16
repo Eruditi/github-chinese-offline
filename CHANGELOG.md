@@ -2,6 +2,19 @@
 
 本项目的版本记录。版本号与脚本头 `@version` 保持一致，格式 `主版本.次版本.修订号-日期`。
 
+## v1.2.1-2026-12-16
+
+### 词库同步上游
+
+内联词库此前是上游某个时点的快照，上游一直在加词条，所以界面文案存在系统性漏翻。本次把内联词库整块换成上游 `maboloshi/github-chinese` 最新版（`gh-pages` 分支，2026-12-15）：
+
+- 叶子条目 **70405 → 74052 条**，补上上游有而我们没有的 **3662 条**译文
+- 新增 **9 个页面**：`repository/settings`（1098 条）、`orgs/settings`（1127 条）、`repository/reported_content`（246 条）、`settings/issue-fields`（97 条）、`settings/issue-types`（81 条）、`repository/issues-sidebar`、`orgs-settings-insights`、`orgs/settings/actions/rules`（及 insights）、`account/enterprises/new`
+- 保留本改造独有的 `zh-CN/title` 页标题翻译（147 条，上游没有这个对象）
+- 两边 `conf` 键完全一致，主逻辑依赖不变；页面对象集合是旧集合的超集（旧集合有的页面一个不少）
+
+同步后同样做了死条目清理：删掉 189 条被后写覆盖的重复 key（149 条值相同冗余 + 40 条值不同死条目），删除前后用 node 实跑对比词库对象，**74960 个节点完全一致**，零行为变更。
+
 ## v1.2.0-2026-12-16
 
 ### 变更

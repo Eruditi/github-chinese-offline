@@ -4,7 +4,7 @@
 // @description  中文化 GitHub 界面（离线内化版：词库已内置，无需联网加载）。原作者为楼教主(http://www.52cik.com/)、沙漠之子。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog); 2026, 离线内化改造
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.2.0-2026-12-16
+// @version      1.2.1-2026-12-16
 // @author       沙漠之子 / 离线内化改造
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -31,7 +31,30 @@
 // - v1.1.1 曾抢设 lang=zh-CN + translate=no 屏蔽浏览器翻译弹窗；本次改动已移除该屏蔽，交由浏览器自行处理
 // - v1.2.0 第三方在线翻译（仓库简介「翻译」按钮，会把文本发到讯飞）改为默认关闭，
 //   需在油猴菜单里手动开启——本脚本定位是离线中文化，默认不应有任何外发请求
+// - v1.2.1 词库同步上游 maboloshi/github-chinese 最新版（gh-pages 2026-12-15）：
+//   新增 3662 条词条、9 个页面（repository/settings、orgs/settings、reported_content、
+//   issue-types、issue-fields 等），并保留本改造自带的页标题翻译
 // ----------------------------------------------------------------------------
+
+/*******************************************************************************
+
+    locals.js - 搭配用户脚本插件`GitHub 中文化插件`的页面匹配规则, 翻译忽略规则,
+                词条库文件
+    Copyright (C) 2016-2021 楼教主 (https://github.com/52cik)
+    Copyright (C) 2021-当前 沙漠之子 (https://github.com/maboloshi)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 /*******************************************************************************
 
@@ -80,19 +103,23 @@ I18N.conf = {
      * 导入仓库 /new/import
      * ...
      */
-    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
+    rePagePath: /^\/($|home|dashboard|feed|copilot|spark|signup|account_verifications|login\/oauth|login|logout|sessions?|password_reset|orgs|explore|topics|notifications\/subscriptions|notifications|watching|stars|issues|pulls|repos|search|trending|showcases|new\/(import|project)|new|import|settings\/(profile|admin|appearance|accessibility|notifications|billing|emails|security_analysis|security-log|security|auth|sessions|keys|ssh|gpg|organizations|enterprises|blocked_users|interaction_limits|code_review_limits|repositories|issue-types|issue-fields|codespaces|models|codespaces\/allow_permissions|deleted_repositories|packages|copilot|pages|replies|installations|apps\/authorizations|reminders|sponsors-log|apps|(?:personal-access-|)tokens|developers|applications\/new|applications|connections\/applications|education\/benefits|credentials)|settings|installations\/new|marketplace|apps|account\/(organizations\/new|enterprises\/new(?=\/?$)|choose|upgrade|billing\/history)|projects|redeem|discussions|collections|sponsors|sponsoring|github-copilot\/(signup|free_signup|code-review-waitlist|pro)|codespaces|developer\/register|features|security|sitemap|education|mcp)|^\/users\/[^\/]+\/(projects|packages|succession\/invitation)/,
 
     // 仓库路径
-    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
+    rePagePathRepo: /^\/[^\/]+\/[^\/]+\/(issues|pulls|pull|tree|watchers|stargazers|new|edit|delete|upload|find|models|wiki|branches|discussions|activity|rules|releases|packages|tags|labels|milestones?|compare|commit|blob|blame|actions(\/metrics\/(usage|performance))?|runs|deployments|security|pulse|community|forks|fork|import|graphs\/(contributors|community|traffic|commit-activity|code-frequency)|network$|network\/(dependencies|dependents|updates|members)|settings\/(access|code_review_limits|interaction_limits|branches|branch_protection_rules|tag_protection|rules|actions(?:\/rules(?:\/insights)?)?|models\/access-policy|hooks|copilot\/(code_review|coding_agent|internet_access|mcp|dreaming)|suggestions|environments|codespaces|pages|security_analysis|dependabot_rules|keys|secrets|variables|installations|notifications|key_links)|settings|transfer|projects\/new|projects|pkgs|contribute|subscription|invitations|codespaces|attestations|custom-properties|reported_content|agents|tasks)/,
 
     // 组织路径
-    rePagePathOrg: /^\/[^\/]+\/[^\/]+\/(repositories\/new|repositories|sponsoring|discussions|projects|packages|teams|new-team|people|outside-collaborators|pending_collaborators|dashboard|billing_managers\/new|invitations?|settings\/(profile|billing|roles|member_privileges|teams|import-export|blocked_users|interaction_limits|code_review_limits|moderators|repository-defaults|rules|codespaces|copilot|actions|hooks|discussions|packages|pages|projects|security_analysis|security|dependabot_rules|domains|secrets|variables|oauth_application_policy|installations|personal-access-token|reminders|sponsors-log|audit-log|deleted_repositories|applications\/new|applications|apps\/new|apps|publisher|policies\/repositories|custom-properties|issue-fields|sandboxes)|topics|domain\/new|audit-log\/event_settings|billing\/(history|plans)|policies\/applications)|^\/[^\/]+\/(enterprise_plan|sponsoring)/,
+    rePagePathOrg: /^\/[^\/]+\/[^\/]+\/(repositories\/new|repositories|sponsoring|discussions|projects|packages|teams|new-team|people|outside-collaborators|pending_collaborators|dashboard|billing_managers\/new|invitations?|settings\/(profile|billing|roles|member_privileges|teams|import-export|blocked_users|interaction_limits|code_review_limits|moderators|repository-defaults|rules\/insights|rules|codespaces|copilot|actions\/rules\/insights|actions|hooks|discussions|packages|pages|projects|security_analysis|security|dependabot_rules|domains|secrets|variables|oauth_application_policy|installations|personal-access-token|reminders|sponsors-log|audit-log|deleted_repositories|applications\/new|applications|apps\/new|apps|publisher|policies\/repositories|custom-properties|issue-fields|sandboxes)|topics|domain\/new|audit-log\/event_settings|billing\/(history|plans)|policies\/applications)|^\/[^\/]+\/(enterprise_plan|sponsoring)/,
 
     // 特定页面，启用`字符数据`监测
-    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users'],
+    characterDataPage: ['repository/new', 'repository/edit', 'new', 'new/import', 'orgs/repositories/new', 'repository', 'repository/blob', 'repository/pull', 'marketplace', 'homepage', 'dashboard', 'repository/issues', 'repository/projects', 'repository/milestones', 'repository/labels', 'repository/commit', 'repository/actions', 'repository/pulls', 'repository/releases', 'repository/tags', 'copilot', 'spark', 'repository/settings/rules', 'orgs/settings/rules/insights', 'orgs/settings/actions/rules/insights', 'issues', 'pulls', 'repos', 'settings/billing', 'settings/blocked_users', 'settings/issue-fields'],
 
     // 特定页面，忽略突变元素规则
     ignoreMutationSelectorPage: {
+        'repository/settings/codespaces': ['#days'], // GitHub 用星期摘要中的英文名称更新选择
+        'page-profile': [
+            'article.markdown-body', // 用户资料页 README 正文是用户内容（#759）
+        ],
         'repository/new': [".cm-scroller"], // 代码编辑器
         'repository/edit': [".cm-scroller", "table"], // 代码编辑器
         'repository/pull': [
@@ -160,18 +187,21 @@ I18N.conf = {
             '[contenteditable=""]',
             '[contenteditable="true"]',
             '[contenteditable="plaintext-only"]',
-            'div.QueryBuilder-StyledInputContainer', // 顶部搜索栏 关键词
-            '#qb-input-query span', // 搜索页面 搜索栏 关键词
 			'div.styled-input-content', // 筛选条
             'div[data-testid="quick-search-input-overlay"]', // 顶部搜索栏 关键词
+            'header div[class*="searchButtonGroup"] span[class*="placeholder__"]:not(:has(kbd))', // 顶部搜索栏 查询词回显（占位提示含 kbd，仍需翻译）
+            'a[data-hovercard-type="user"]', // 用户名链接是标识符，不翻译（#759）
+            'a.user-mention', // @用户名同理（#759）
         ],
     },
 
     // 特定页面，忽略元素规则
     ignoreSelectorPage: {
+        'repository/settings/codespaces': ['#days'],
         'page-profile': [
             'span.p-nickname', // 用户昵称
             'span.p-name', // 同上
+            'article.markdown-body', // 用户资料页 README 正文是用户内容（#759）
         ],
         'page-profile/followers': [
             'span.f4.Link--primary',
@@ -296,7 +326,7 @@ I18N.conf = {
         '*': [
             '.comment-body', '.js-preview-body',
             '.markdown-title',
-            'span.ActionListItem-descriptionWrap',  // 顶部搜索栏 关键词
+            'header div[class*="searchButtonGroup"] span[class*="placeholder__"]:not(:has(kbd))', // 顶部搜索栏 查询词回显（占位提示含 kbd，仍需翻译）
             'CODE', 'SCRIPT', 'STYLE', 'LINK', 'IMG', 'MARKED-TEXT', 'PRE', 'KBD', 'SVG', 'MARK', // 特定元素标签
             '.highlight',
             '.notranslate',
@@ -307,6 +337,8 @@ I18N.conf = {
             '[contenteditable="plaintext-only"]',
 			'div.styled-input-content', // 筛选条
             'span[class^="suggestionName__"]', // 顶部搜索栏 建议
+            'a[data-hovercard-type="user"]', // 用户名链接是标识符，不翻译（#759）
+            'a.user-mention', // @用户名同理（#759）
         ],
     },
 
@@ -375,242 +407,38 @@ I18N.conf = {
 
 I18N["zh-CN"] = {};
 
-I18N["zh-CN"]["title"] = { // 标题翻译
-    "static": { // 静态翻译
-        "Sign up to GitHub · GitHub": "注册 · GitHub",
-        "Sign in to GitHub · GitHub": "登录 GitHub · GitHub",
-        "Join GitHub · GitHub": "加入 GitHub · GitHub",
-        "Forgot your password? · GitHub": "忘记您的密码了吗？· GitHub",
-        "Forgot your password?": "忘记您的密码了吗？",
-        "GitHub · Where software is built": "GitHub · 软件构建的地方",
-        "Create a New Repository": "新建仓库",
-        "Import a Repository": "导入仓库",
-        "New Project": "创建项目",
-        "Your Repositories": "我的仓库",
-        "Your Projects": "我的项目",
-        "Your Packages": "我的软件包",
-        "Your Stars": "我的星标页面",
-        "Your profile": "个人资料",
-        "Your Achievements": "我的成就",
-        "Your Followers": "我的关注者",
-        "Who You’re Following": "我关注的人",
-        "Account settings": "账户设置",
-        "Appearance": "外观",
-        "Accessibility": "无障碍",
-        "Notification settings": "通知设置",
-        "Billing": "账单",
-        "Email settings": "邮箱设置",
-        "Account security": "账户安全",
-        "SSH and GPG keys": "SSH 与 GPG 密钥",
-        "Credentials": "凭证",
-        "Organizations": "组织",
-        //"Blocked users": "拉黑用户",
-        "Temporary interaction limits": "临时互动限制",
-        "Code review limits": "代码审查限制",
-        "Repositorys": "仓库",
-        "Deleted Packages": "删除的软件包",
-        "Pages": "GitHub Pages",
-        "Saved replies": "快捷回复",
-        "Installed GitHub Apps": "已安装的 GitHub 应用",
-        "Issue search results": "议题搜索结果",
-        "Scheduled reminders": "定时提醒",
-        "Security log": "安全日志",
-        "Sponsorship Log": "赞助日志",
-        "GitHub Apps": "GitHub 应用",
-        "Developer applications": "开发者应用",
-        "Personal Access Tokens": "个人访问令牌",
-        "Register new GitHub App": "注册新 GitHub 应用",
-        "New OAuth Application": "新 OAuth 应用",
-        "Create a new Gist": "创建新代码片段",
-        "Discover gists": "探索代码片段",
-        "Enable two-factor authentication": "启用双因素身份验证",
-        "Manage two-factor authentication": "管理双因素身份验证",
-        "Options": "仓库 · 选项",
-        "Confirm access": "授权访问",
-        "General": "常规",
-        "Manage access": "访问管理",
-        "Branches": "分支",
-        "Tags": "标签",
-        "Webhooks": "Web 钩子",
-        "Environments": "环境",
-        "Security & analysis": "安全性与分析",
-        "Deploy keys": "部署密钥",
-        "Add deploy key": "添加部署密钥",
-        "Actions secrets": "Actions 机密",
-        "Dependabot secrets": "Dependabot 机密",
-        "Configure email notifications": "配置邮件通知",
-        "Community Standards": "社区准则",
-        "General Organization Settings": "常规组织设置",
-        "Member privileges": "成员权限",
-        "Teams": "团队",
-        "Trending repositories on GitHub today": "今日热门仓库",
-        "Trending repositories on GitHub this week": "本周热门仓库",
-        "Trending repositories on GitHub this month": "本月热门仓库",
-        "Repository defaults": "仓库默认值",
-        "Repository search results": "仓库搜索结果",
-        "Runners": "运行器",
-        "Runner Groups": "运行器组",
-        "Packages": "软件包",
-        "Package": "软件包",
-        "Payment Information": "支付信息",
-        "Security": "安全",
-        "Verified & approved domains": "经验证和批准的域名",
-        "Add a Pages verified domain": "添加一个经验证的 GitHub Pages 域名",
-        "Third-party application access policy": "第三方应用访问策略",
-        "Audit log": "审计日志",
-        "Deleted Repositories": "已删除的仓库",
-        "GitHub Publisher Verification": "GitHub 发布者验证",
-        "Notifications": "通知",
-        "Confirm your account recovery settings": "确认您的账户恢复设置",
-        "Your stars": "我的星标",
-        "Your starred repositories": "我的星标仓库",
-        "Your starred topics": "我的星标主题",
-        "Register for the GitHub Developer Program": "注册 GitHub 开发者计划",
-        "Codespaces": "代码空间",
-        "Codespace Templates": "代码空间模版",
-        "Create new codespace": "创建代码空间",
-        "Error": "错误",
-        "Discover gists · GitHub": "探索代码片段 · GitHub",
-        "Explore GitHub Sponsors": "探索 GitHub 赞助者",
-        "Actions Usage Metrics": "Actions 使用情况",
-        "Actions usage metrics": "Actions 使用情况",
-        "Fine-grained Personal Access Tokens": "精细化的个人访问令牌",
-        "Import repository": "导入仓库",
-        "Explore GitHub": "探索 GitHub",
-        //"Rate limit · GitHub": "速率限制 · GitHub",
-        //"GitHub: Let’s build from here · GitHub": "GitHub: 让我们从这里开始",
-        "GitHub · Build and ship software on a single, collaborative platform · GitHub": "GitHub · 在单一协作平台上构建和发布软件",
-        "GitHub · Build and ship software on a single, collaborative platform": "GitHub · 在单一协作平台上构建和发布软件",
-        "Topics on GitHub · GitHub": "GitHub 上的主题",
-        "Code security": "代码安全",
-        "Actions Performance Metrics": "Actions 数据看板",
-        "Actions performance metrics": "Actions 数据看板",
-        "GitHub Sitemap · GitHub": "GitHub 网站地图",
-        "Code search results": "代码搜索结果",
-        "Enterprises": "企业",
-        "Blocked users": "黑名单",
-        "New conversation · GitHub Copilot": "新聊天 · GitHub Copilot",
-        "Models · GitHub Marketplace": "模型 · GitHub 市场",
-        "GitHub Education": "GitHub 教育",
-        "GitHub Student Developer Pack - GitHub Education": "学生开发包 - GitHub 教育",
-        "Get your GitHub benefits - GitHub Education": "获取福利 - GitHub 教育",
-        "Signup to GitHub Copilot": "注册 GitHub Copilot",
-        "Device Activation": "设备激活",
-        "Spending Limit": "支付限额",
-        "Autolink references": "自动链接引用",
-        "Add autolink reference": "添加自动链接引用",
-        "Billing Overview": "账单概览",
-        "Billing Usage": "计费用量",
-        "Budgets": "预算",
-        "Code Security": "代码安全性",
-        "New Fine-grained Personal Access Token": "新建精细化个人访问令牌",
-        "Coding agent": "编程智能体",
-        "Get Started With GitHub Discussions": "开始使用 GitHub 讨论",
-        "MCP Registry": "MCP 互联",
-        "User repositories": "用户仓库",
-    },
-    "regexp": [ // 正则翻译
-        [/Authorized OAuth Apps/, "授权的 OAuth 应用"],
-        [/Authorized GitHub Apps/, "授权的 GitHub 应用"],
-        [/Installed GitHub Apps/, "已安装的 GitHub 应用"],
-        [/Accessibility/, "无障碍"],
-        [/Environments/, "环境"],
-        [/New repository/, "新仓库"],
-        [/([^ ]+) \((.+)\) \/ Repositories/, "$1 / 仓库"], // github 账户名/ 成就
-        [/([^ ]+) \((.+)\) \/ Starred/, "$1($2) / 星标"], // github 账户名（昵称）/ 星标
-        [/Repositories/, "仓库"],
-        [/Starred/, "星标页面"],
-        [/starred repositories/, "星标仓库"],
-        [/starred topics/, "星标主题"],
-        [/starred/, "星标"],
-        [/Commits · ([^ ]+)/, "提交 · $1"],
-        [/New Issue/, "新建议题"],
-        [/Issues?/, "议题"],
-        [/Pull (R|r)equests?/, "拉取请求"],
-        [/Actions secrets · ([^ ]+)/, "Actions 机密 · $1"],
-        [/Actions settings · ([^ ]+)/, "Actions 设置 · $1"],
-        [/Actions/, "Actions"],
-        [/Projects/, "项目"],
-        [/Packages?/, "软件包"],
-        [/Settings · Rulesets/, "设置 · 规则集"],
-        [/Security Overview/, "安全概述"],
-        [/Security Policy/, "安全政策"],
-        [/Security Advisories/, "安全公告"],
-        [/Dependabot alerts/, "Dependabot 警报"],
-        [/Pulse/, "统计"],
-        //[/Contributors to/, "贡献者 ·"],
-        [/Dashboard/, "仪表板"],
-        [/Deployments/, "部署"],
-        [/Community/, "社区"],
-        [/Traffic/, "流量"],
-        [/Commit Activity/, "提交活动"],
-        [/Code frequency/, "代码频率"],
-        [/Created/, "已创建"],
-        [/Dependencies/, "依赖项"],
-        [/Network Dependents/, "网络依赖者"],
-        [/Network Graph/, "网络图"],
-        [/Revisions/,"修订"],
-        [/GitHub Skills Quickstart Guide/, "GitHub 技能快速入门指南"],
-        [/Skills/, "技能"],
-        [/Sponsoring/, "捐助"],
-        [/Stargazers/, "追星者"],
-        [/Forks?/, "复刻"],
-        [/Settings · Tags · ([^ ]+)/, "设置 · 标签 · $1"],
-        [/Tags?/, "标签"],
-        [/Edit release/, "编辑发行版"],
-        [/Releases?/, "发行版"],
-        [/Draft Advisory/, "安全公告草案"],
-        [/Code scanning alerts/, "代码扫描警报"],
-        [/Repository topics/, "仓库主题"],
-        [/Scheduled reminders/, "定时提醒"],
-        [/Sponsorship Log/, "赞助日志"],
-        [/Sponsor @([^ ]+) on GitHub Sponsors/, "在 GitHub 上赞助 $1"],
-        [/OAuth applications/, "OAuth 应用"],
-        [/People · Pending Collaborators/, "成员 · 未决协作者"],
-        [/Members · People · ([^ ]+)/, "成员 · $1"],
-        [/People/, "成员"],
-        [/Outside collaborators/, "外部协作者"],
-        [/New Discussion/, "新讨论"],
-        [/Discussions/, "讨论"],
-        [/Workflow runs/, "工作流运行"],
-        [/Webhooks · Settings/, "Web 钩子 · 设置"],
-        [/Add a code of conduct to/, "添加代码行为准则到"],
-        [/Caches?/, "缓存"],
-        [/Runners?/, "运行器"],
-        [/Attestations?/, "证书"],
-        [/Activit(y|ies)/, "活动"],
-        [/Rate limit/, "速率限制"],
-        [/Comparing/, "比较"],
-        [/History for ([^ ]+)/, "$1 的历史"],
-        [/Compare plans for ([^ ]+)/, "为 $1 比较计划"],
-        [/([^ ]+)’s gists/, "$1 的代码片段"],
-        [/Secret scanning · ([^ ]+)/, "机密扫描 · $1"],
-        [/Dependabot secrets · ([^ ]+)/, "Dependabot 机密 · $1"],
-        [/Contributors to ([^ ]+)/, "贡献者 · $1"],
-        [/([^ ]+) repositories^/, "$1 的仓库"],
-        [/Create new page · ([^ ]+) Wiki/, "新建页面 · $1 的 Wiki"],
-        [/Settings · Branches · ([^ ]+)/, "设置 · 分支 · $1"],
-        [/Webhooks · Settings · ([^ ]+)/, "Web 钩子  · 设置 · $1"],
-        [/Environments · ([^ ]+)/, "环境 · $1"],
-        [/Branches · ([^ ]+)/, "分支 · $1"],
-        [/([^ ]+) · GitHub Topics/, "$1 · GitHub 主题"],
-        [/New release · ([^ ]+)/, "新发行版 · $1"],
-        [/Codespaces secrets · ([^ ]+)/, "代码空间机密 · $1"],
-        [/Dependabot secrets · ([^ ]+)/, "Dependabot 机密 · $1"],
-        [/Invitation to join ([^ ]+)/, "加入 $1 邀请"],
-        [/Security Managers for · ([^ ]+)/, "安全管理员 · $1"],
-        [/New File at \/ · ([^ ]+)/, "新建文件 · $1"],
-        [/Blaming ([^ ]+) at ([^ ]+) · ([^ ]+)/, "追溯 $1（$2） · $3"],
-        [/Deleting ([^ ]+)\/([^ ]+) at ([^ ]+) · ([^ ]+)/, "删除 $3/$2 · $4"], // 简化部分内容
-        [/([^ ]+)'s list \/ (.+)/, "$1 的列表 / $2"],
-        [/([^ ]+) \((.+)\) \/ Achievements/, "$1($2) / 成就"], // github 账户名（昵称）/ 成就
-        [/Teams · ([^ ]+)/, "团队 · $1"],
-        [/Create new team · ([^ ]+)/, "新建团队 · $1"],
-        ["_regexp_end", "end"]
-    ],
-};
+/*
+ * 页面词典按需构建：脚本求值时只登记 builder，
+ * 首次访问某个页面类型时才展开它（以及它继承的公共块），
+ * 避免每次页面加载都把两百多个页面全部展开成对象。
+ */
+function defineI18nPage(locale, name, build) {
+    let value;
+    let ready = false;
+    Object.defineProperty(locale, name, {
+        enumerable: true,
+        configurable: true,
+        get() {
+            if (!ready) {
+                value = build();
+                ready = true;
+            }
+            return value;
+        },
+    });
+}
 
-I18N["zh-CN"]["public"] = { // 公共区域翻译
+function defineI18nAlias(locale, name, source) {
+    Object.defineProperty(locale, name, {
+        enumerable: true,
+        configurable: true,
+        get() {
+            return locale[source];
+        },
+    });
+}
+
+defineI18nPage(I18N["zh-CN"], "public", () => ({ // 公共区域翻译
     "static": { // 静态翻译
         // 错误页面
             "Find code, projects, and people on GitHub:": "在 GitHub 上查找代码、项目和人员：",
@@ -946,6 +774,8 @@ I18N["zh-CN"]["public"] = { // 公共区域翻译
                 "Rich Jupyter Notebook Diffs": "Jupyter Notebook 的丰富差异视图",
                     "Enables rich diffs of Jupyter Notebooks in pull requests": "在拉取请求中启用 Jupyter Notebook 的丰富差异视图",
                     "Note: commenting on rich diff views of notebooks is not yet supported": "注意：尚不支持对 Jupyter Notebook 的丰富差异视图进行评论",
+                "New Pull Requests Overview": "新版拉取请求概览",
+                    "Try the new pull request landing page, which replaces Conversation, and is designed to help you gain context faster and understand what actions you need to take next.": "尝试新版拉取请求页面，取代了对话功能，有助于更快获取信息和理解接下来的任务。",
                 "Semantic issue search": "语义议题搜索",
                 "New Files Changed Experience": "新版文件更改体验",
                     "Feature enabling the new Files Changed Page": "启用新版更改的文件页",
@@ -2237,9 +2067,9 @@ I18N["zh-CN"]["public"] = { // 公共区域翻译
         },
         "regexp": [],
     },
-};
+}));
 
-I18N["zh-CN"]["orgs-public"] = { // 组织公共部分
+defineI18nPage(I18N["zh-CN"], "orgs-public", () => ({ // 组织公共部分
     "static": { // 静态翻译
         "Because of that, your organization is hidden from the public. If you believe this is a mistake,": "因此，您的组织已对公众隐藏。如果您认为这是一个错误，",
         "contact support": "联系支持",
@@ -2257,9 +2087,9 @@ I18N["zh-CN"]["orgs-public"] = { // 组织公共部分
         }],
         [/You are now a member of ([^ ]+)!/, "您现在是 $1 的成员了！"],
     ],
-};
+}));
 
-I18N["zh-CN"]["page-dashboard"] = { // 已登录的首页 - 仪表板（含组织）
+defineI18nPage(I18N["zh-CN"], "page-dashboard", () => ({ // 已登录的首页 - 仪表板（含组织）
     "static": { // 静态翻译
         // 顶部 GPT 聊天窗口
         "Ask anything or type @ to add context": "询问任何问题或输入 @ 来添加上下文",
@@ -2390,6 +2220,11 @@ I18N["zh-CN"]["page-dashboard"] = { // 已登录的首页 - 仪表板（含组�
         // 左侧栏
         "View organization": "查看组织", // 组织
         "Browse organization's repositories": "浏览组织的仓库", // 组织
+        "Make Home your homepage": "设置首页为主页",
+        "Make Feed your homepage": "设置动态为主页",
+        "Pin your homepage": "固定您的主页",
+            "Choose whether github.com opens to Home or Feed. Select the pin next to either one.": "选择打开 github.com 时显示首页还是动态。点击其中一个图钉图标。",
+            "Got it": "知道了",
         "Top repositories": "置顶仓库",
         "Top Repositories": "置顶仓库", // 安卓UA
         "New": "新建",
@@ -2405,6 +2240,14 @@ I18N["zh-CN"]["page-dashboard"] = { // 已登录的首页 - 仪表板（含组�
             "Create repository": "创建仓库",
 
         "Forked from": "复刻自", // 复刻仓库
+
+        // 仓库
+        "Add the repositories you use most.": "添加您最常使用的仓库。",
+            "Add repositories": "添加仓库",
+
+            "Edit favorite repositories": "编辑置顶仓库",
+
+                "repositories selected.": "仓库选择",
 
         // 中间栏
         "Feed": "动态",
@@ -2657,6 +2500,7 @@ I18N["zh-CN"]["page-dashboard"] = { // 已登录的首页 - 仪表板（含组�
             "Assigned to Copilot": "分配给 Copilot",
     },
     "regexp": [ // 正则翻译
+        [/(\d+) repositor(y|ies) found./, "找到 $1 个仓库。"],
         [/(\d+) pull requests/, "$1 个拉取请求"],
         [/^([\d,]+) repositor(?:y|ies) found$/, "找到 $1 个仓库"],
         [/added (\d+) repositor(y|ies) to/, "添加 $1 个仓库到"],
@@ -2719,12 +2563,12 @@ I18N["zh-CN"]["page-dashboard"] = { // 已登录的首页 - 仪表板（含组�
             "Feed": "动态",
         },
     },
-};
-I18N["zh-CN"]["dashboard"] = I18N["zh-CN"]["page-dashboard"];
-I18N["zh-CN"]["feed"] = I18N["zh-CN"]["page-dashboard"];
-I18N["zh-CN"]["orgs/dashboard"] = I18N["zh-CN"]["page-dashboard"];
+}));
+defineI18nAlias(I18N["zh-CN"], "dashboard", "page-dashboard");
+defineI18nAlias(I18N["zh-CN"], "feed", "page-dashboard");
+defineI18nAlias(I18N["zh-CN"], "orgs/dashboard", "page-dashboard");
 
-I18N["zh-CN"]["page-profile-public"] = { // 个人首页（含组织）
+defineI18nPage(I18N["zh-CN"], "page-profile-public", () => ({ // 个人首页（含组织）
     "static": { // 静态翻译
         // 左侧用户信息栏
             "Change your avatar": "修改头像",
@@ -2910,12 +2754,12 @@ I18N["zh-CN"]["page-profile-public"] = { // 个人首页（含组织）
             [/Following/, "关注"],
         ],
     },
-};
-I18N["zh-CN"]["page-profile/achievements"] = I18N["zh-CN"]["page-profile-public"]; // ?tab=achievements
-I18N["zh-CN"]["page-profile/followers"] = I18N["zh-CN"]["page-profile-public"]; // ?tab=followers
-I18N["zh-CN"]["page-profile/following"] = I18N["zh-CN"]["page-profile-public"]; // ?tab=following
+}));
+defineI18nAlias(I18N["zh-CN"], "page-profile/achievements", "page-profile-public"); // ?tab=achievements
+defineI18nAlias(I18N["zh-CN"], "page-profile/followers", "page-profile-public"); // ?tab=followers
+defineI18nAlias(I18N["zh-CN"], "page-profile/following", "page-profile-public"); // ?tab=following
 
-I18N["zh-CN"]["page-profile"] = { // 个人首页
+defineI18nPage(I18N["zh-CN"], "page-profile", () => ({ // 个人首页
     "static": { // 静态翻译
         ...I18N["zh-CN"]["page-profile-public"]["static"],
 
@@ -3098,10 +2942,10 @@ I18N["zh-CN"]["page-profile"] = { // 个人首页
         [/coauthored commits on merged pull requests./, "与他人共同提交了合并的拉取请求。"], // Pair Extraordinaire
         [/(\@[^ ]+) contributed code to several repositories in the/, "$1 为多个仓库贡献了代码，在"], // 北极代码库贡献者
     ],
-};
-I18N["zh-CN"]["page-profile/overview"] = I18N["zh-CN"]["page-profile"];
+}));
+defineI18nAlias(I18N["zh-CN"], "page-profile/overview", "page-profile");
 
-I18N["zh-CN"]["page-profile/repositories"] = { // 个人首页 - 仓库标签卡
+defineI18nPage(I18N["zh-CN"], "page-profile/repositories", () => ({ // 个人首页 - 仓库标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["page-profile-public"]["static"],
 
@@ -3288,9 +3132,9 @@ I18N["zh-CN"]["page-profile/repositories"] = { // 个人首页 - 仓库标签卡
             [/(R|r)epositories/, "仓库"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["page-profile/projects"] = { // 个人首页- 项目标签卡
+defineI18nPage(I18N["zh-CN"], "page-profile/projects", () => ({ // 个人首页- 项目标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["page-profile-public"]["static"],
 
@@ -3456,9 +3300,9 @@ I18N["zh-CN"]["page-profile/projects"] = { // 个人首页- 项目标签卡
             [/Projects/, "项目"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["page-profile/sponsoring"] = { // 个人首页- 赞助标签卡
+defineI18nPage(I18N["zh-CN"], "page-profile/sponsoring", () => ({ // 个人首页- 赞助标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["page-profile-public"]["static"],
             "has sponsored": "曾赞助",
@@ -3488,9 +3332,9 @@ I18N["zh-CN"]["page-profile/sponsoring"] = { // 个人首页- 赞助标签卡
             [/Sponsoring/, "赞助"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["page-profile/packages"] = { // 个人首页 - 软件包标签卡
+defineI18nPage(I18N["zh-CN"], "page-profile/packages", () => ({ // 个人首页 - 软件包标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["page-profile-public"]["static"],
 
@@ -3543,9 +3387,9 @@ I18N["zh-CN"]["page-profile/packages"] = { // 个人首页 - 软件包标签卡
             [/Packages/, "软件包"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["page-profile/sponsors"] = { // 个人首页 - 赞助标签卡
+defineI18nPage(I18N["zh-CN"], "page-profile/sponsors", () => ({ // 个人首页 - 赞助标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["page-profile-public"]["static"],
 
@@ -3558,9 +3402,9 @@ I18N["zh-CN"]["page-profile/sponsors"] = { // 个人首页 - 赞助标签卡
         [/(\d+) repositor(y|ies)/, "$1 个仓库"],
         [/(\d+) members?/, "$1 成员"], // 组织 浮动信息卡
     ],
-};
+}));
 
-I18N["zh-CN"]["page-profile/stars"] = { // 个人首页 - 星标标签卡
+defineI18nPage(I18N["zh-CN"], "page-profile/stars", () => ({ // 个人首页 - 星标标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["page-profile-public"]["static"],
 
@@ -3681,9 +3525,9 @@ I18N["zh-CN"]["page-profile/stars"] = { // 个人首页 - 星标标签卡
             [/'s list/, " 的清单"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["confirm-access"] = { // “授权访问” 对话框
+defineI18nPage(I18N["zh-CN"], "confirm-access", () => ({ // “授权访问” 对话框
     "static": { // 静态翻译
         // 授权访问 sudo 模式身份验证
             "Confirm access": "授权访问",
@@ -3722,9 +3566,9 @@ I18N["zh-CN"]["confirm-access"] = { // “授权访问” 对话框
 
             "Unable to verify with your passkey?": "无法验证您的通行密钥？",
     },
-};
+}));
 
-I18N["zh-CN"]["payment-module"] = { // 通用账单及支付信息模块
+defineI18nPage(I18N["zh-CN"], "payment-module", () => ({ // 通用账单及支付信息模块
     "static": { // 静态翻译
         "Account": "账户",
             "Personal account": "个人账户",
@@ -3829,9 +3673,9 @@ I18N["zh-CN"]["payment-module"] = { // 通用账单及支付信息模块
                 "504 Gateway Time-out": "504 网关超时",
                 "We may place a temporary hold on your payment method to verify its validity. This is not a charge, and it will be released automatically after verification.": "我们可能会暂时冻结您的支付方式以验证其有效性。这不是收费，验证后将会自动解除。",
     },
-};
+}));
 
-I18N["zh-CN"]["settings-menu"] = { // 设置 - 公共部分
+defineI18nPage(I18N["zh-CN"], "settings-menu", () => ({ // 设置 - 公共部分
     "static": { // 静态翻译
         "Settings": "设置", // 新版全局导航
         "User settings": "用户设置",
@@ -3870,8 +3714,11 @@ I18N["zh-CN"]["settings-menu"] = { // 设置 - 公共部分
                 "Interaction limits": "互动限制",
                 "Code review limits": "代码审查限制",
 
-        "Code, planning, and automation": "代码、规划和自动化",
+        "Code, planning, and automation": "代码、计划和自动化",
             // "Repository": "仓库"
+            "Planning": "计划",
+                "Issue types": "议题类型",
+                "Issue fields": "议题字段",
             // 代码空间
             "Models": "模型",
             "Packages": "软件包",
@@ -3901,9 +3748,9 @@ I18N["zh-CN"]["settings-menu"] = { // 设置 - 公共部分
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs-settings-menu"] = { // 组织设置 公共部分
+defineI18nPage(I18N["zh-CN"], "orgs-settings-menu", () => ({ // 组织设置 公共部分
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-public"]["static"],
 
@@ -4001,9 +3848,9 @@ I18N["zh-CN"]["orgs-settings-menu"] = { // 组织设置 公共部分
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["settings/profile"] = { // 设置 - 个人资料
+defineI18nPage(I18N["zh-CN"], "settings/profile", () => ({ // 设置 - 个人资料
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -4097,7 +3944,7 @@ I18N["zh-CN"]["settings/profile"] = { // 设置 - 个人资料
                 "Developer site": "开发者站点",
 
             "Jobs profile": "就业状态",
-            "Available for hire": "求 HR 带走",
+            "Available for hire": "接受招聘邀约",
             "Save jobs profile": "保存状态",
                 // 顶部提醒
                 "Profile updated successfully —": "个人资料更新成功 —",
@@ -4113,7 +3960,7 @@ I18N["zh-CN"]["settings/profile"] = { // 设置 - 个人资料
             "page.": "页面。",
             "Save Trending settings": "保存趋势设置",
 
-            "ORCID provides a persistent identifier - an ORCID iD - that distinguishes you from other researchers. Learn more at": "ORCID 提供持久标识符 - ORCID iD - 将您与其他开发人员区分，了解更多信息请访问",
+            "ORCID provides a persistent identifier - an ORCID iD - that distinguishes you from other researchers. Learn more at": "ORCID iD 是一个持久标识符，可将您与其他研究人员区分开来。了解更多信息，请访问",
             "Connect your ORCID iD": "关联您的 ORCID iD",
             "Successfully connected your GitHub account with ORCID.": "已成功将您的 GitHub 账户与 ORCID 关联。",
             "You have a connected ORCID iD": "您的 ORCID iD",
@@ -4130,10 +3977,10 @@ I18N["zh-CN"]["settings/profile"] = { // 设置 - 个人资料
             "Your profile": "个人资料",
         },
     },
-};
-I18N["zh-CN"]["settings"] = I18N["zh-CN"]["settings/profile"];
+}));
+defineI18nAlias(I18N["zh-CN"], "settings", "settings/profile");
 
-I18N["zh-CN"]["settings/admin"] = { // 设置 - 账户
+defineI18nPage(I18N["zh-CN"], "settings/admin", () => ({ // 设置 - 账户
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -4255,9 +4102,9 @@ I18N["zh-CN"]["settings/admin"] = { // 设置 - 账户
             "Account settings": "账户设置",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["succession/invitation"] = { // 账户继任者邀请  users/<邀请者的 user-name>/succession/invitation
+defineI18nPage(I18N["zh-CN"], "succession/invitation", () => ({ // 账户继任者邀请  users/<邀请者的 user-name>/succession/invitation
     "static": { // 静态翻译
         // 受邀者
         "invited you to be their account successor": "邀请您成为其账户继任者",
@@ -4280,9 +4127,9 @@ I18N["zh-CN"]["succession/invitation"] = { // 账户继任者邀请  users/<邀�
         [/As an account successor, you would be able to manage ([^ ]+)'s repositories if they're not able to./, "作为账户继任者，在 $1 再也无法管理其仓库时，您将能够管理其仓库。"],
         [/By clicking \"Accept invitation\" below, I acknowledge that I agree to serve as the successor for ([^ ]+), in such ways authorized by their successor request. I agree to abide by GitHub's/, "通过点击下面的 “接受邀请”，我确认我同意按照其继任者要求所授权的方式担任 $1 的继任者。我同意在使用和维护其账户内容时遵守 GitHub 的"],
     ]
-};
+}));
 
-I18N["zh-CN"]["settings/appearance"] = { // 设置 - 外观
+defineI18nPage(I18N["zh-CN"], "settings/appearance", () => ({ // 设置 - 外观
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -4343,9 +4190,9 @@ I18N["zh-CN"]["settings/appearance"] = { // 设置 - 外观
             "Appearance": "外观",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/accessibility"] = { // 设置 - 无障碍
+defineI18nPage(I18N["zh-CN"], "settings/accessibility", () => ({ // 设置 - 无障碍
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -4431,9 +4278,9 @@ I18N["zh-CN"]["settings/accessibility"] = { // 设置 - 无障碍
             "Accessibility": "无障碍",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/notifications"] = { // 设置 - 通知
+defineI18nPage(I18N["zh-CN"], "settings/notifications", () => ({ // 设置 - 通知
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         "Email": "电子邮件",
@@ -4536,9 +4383,9 @@ I18N["zh-CN"]["settings/notifications"] = { // 设置 - 通知
             "Notification Settings": "通知设置",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
+defineI18nPage(I18N["zh-CN"], "settings/billing", () => ({ // 设置 - 账单和计划
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"], // 组织设置
@@ -4625,6 +4472,7 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                     "Included usage": "包含",
                         "Manage budgets": "管理预算",
                         "Actions minutes": "Actions 分钟数",
+                        "Included compute usage": "包含的计算用量",
                         "Git LFS bandwidth": "Git LFS 带宽",
                         "Git LFS storage": "Git LFS 存储",
                         "Packages data transfer": "软件包数据传输",
@@ -4657,6 +4505,7 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                     "Top four repositories this month": "上年排名前四的仓库",
 
                     "View all": "查看全部",
+                    "All other usage": "其他用量",
                     "usage": "用量",
                     "Gross amount": "总计",
                     "All other repositories": "其他",
@@ -4671,6 +4520,7 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                     "Usage for Actions and Actions Runners.": "Actions 和 Actions 运行器用量。", // 后半句走正则
                         "Total spend on Copilot for the selected timeframe, excluding applicable discounts.": "所选时间段内 Copilot 的总支出，不含适用折扣。",
                         "Total gross spend on Copilot for the selected timeframe including licenses and AI Credits.": "所选时间段内 Copilot 的总支出（含许可和 AI 额度）。",
+                        "Total gross spend on Copilot for the selected timeframe including licenses and AI credits.": "所选时间段内 Copilot 的总支出（含许可和 AI 额度）。",
 
                     "Billable licenses": "计费许可数",
                         "Billable licenses info": "计费许可信息",
@@ -4755,11 +4605,15 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                 "None": "无",
                 // "SKU": "库存单位",
             "Metered usage grouped by Product": "分组：产品",
+            "Group by: Products": "分组：产品",
+            "Metered usage grouped by products": "按产品分组的计费用量",
                 "actions": "Actions",
                 "codespaces": "代码空间",
 
                 "Products": "产品",
             "Metered usage grouped by SKU": "分组：库存单位",
+            "Group by: SKUs": "分组：库存单位",
+            "Metered usage grouped by skus": "按库存单位分组的计费用量",
                 "Actions storage": "Actions 存储",
                 "Codespaces storage": "代码空间存储",
                 "Actions Windows": "Actions Windows",
@@ -4769,6 +4623,8 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                 "Codespaces compute 2-core": "代码空间 - 双核",
                 "Copilot Premium Request": "Copilot 高级请求",
             "Metered usage grouped by Repository": "分组：仓库",
+            "Group by: Repositories": "分组：仓库",
+            "Metered usage grouped by repositories": "按仓库分组的计费用量",
                 "All other": "其他",
 
             "For license-based products, the price/unit is a prorated portion of the monthly price.": "对于基于许可证的产品，每单位价格为月度价格按比例分摊的部分。",
@@ -4832,9 +4688,15 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
 
         // AI 用量 https://github.com/settings/billing/ai_usage
             "AI usage": "AI 用量",
+            "Overage spend": "超额支出",
+            "Months": "月份",
+            "Accessing historical usage": "查看历史用量",
+            "GitHub now uses": "GitHub 现已使用",
+            "to track Copilot usage. Your past usage in premium request units for the selected timeframe is available via the AI usage report.": "统计 Copilot 用量。您可以通过 AI 用量报告查看所选时间段内按高级请求单位计量的历史用量。",
             "If enabled, you will be billed for additional AI credits usage after your included credits have been exhausted.": "启用后，在包含的积分用尽后，将按额外 AI 积分用量计费。",
 
         // 预算和警报 https://github.com/settings/billing/budgets
+            "Budgets": "预算",
            "Account budgets": "账户预算",
                 "Filter by scope, repository, product or SKU": "按范围、仓库、产品或 SKU 筛选",
                 "Scope:": "范围：",
@@ -4864,8 +4726,11 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
 
             "Budgets and Alerts": "预算和警报",
             "New monthly budget": "新建月度预算",
+            "New Copilot AI Credits": "新建 Copilot AI 额度预算",
+            "New Actions": "新建 Actions 预算",
             "Edit monthly budget": "编辑每月预算", // edit
                 "Create a budget to track spending for a selected product and scope.": "创建预算以跟踪选定产品和范围的支出。",
+                "Create a budget to track spending for a selected product and scope": "为选定产品和范围创建预算，以跟踪支出",
             // 缺失支付方式
                 "Payment method is missing":"支付方式缺失",
                 "Please set up a valid payment method before creating or adjusting your budget.": "请在创建或调整预算前设置有效的付款方式。",
@@ -4873,6 +4738,9 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
 
             "Budget type": "预算类型",
                 "Set budget for either a product or individual SKU within a product.": "为产品或产品中的单个 SKU 设置预算。",
+                "Set budget for either a product or individual SKU within a product": "为产品或产品中的单个 SKU 设置预算",
+                "AI credits budget": "AI 额度预算",
+                "Set a budget for all SKUs that consume AI credits": "为所有消耗 AI 额度的 SKU 设置预算",
                 "Product-level budget": "产品级预算",
                     "Codespaces": "代码空间",
                     "Actions": "Actions",
@@ -4886,6 +4754,11 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                     "Select an item": "选择项目",
 
             "Next: Configure budget": "下一步：配置预算",
+            "Set a budget amount to track your spending on a monthly basis": "设置预算金额以跟踪每月支出",
+            "Budget usage information": "预算用量说明",
+            "Usage before budget creation isn't counted in the current billing cycle": "当前计费周期内，创建预算前产生的用量不会计入预算",
+            "BudgetAmountInput": "预算金额",
+            "Receive emails when usage reaches 75%, 90%, and 100% of the budget amount": "当用量对应的支出达到预算金额的 75%、90% 和 100% 时接收电子邮件",
 
             "All Premium Request SKUs":"所有高级请求 SKU",
             "All AI Credit SKUs": "所有 AI 额度 SKU",
@@ -4931,6 +4804,7 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
                 "Please add a payment method to use budgets.": "请添加付款方式，以便使用预算。",
 
         // 许可 https://github.com/settings/billing/licensing
+            "AI coding agent for tasks, projects, and automated work": "用于任务、项目和自动化工作的 AI 编程智能体",
             // Github Copllot
                 "Your AI pair programmer": "您的 AI 编程助理",
                     "Upgrade Individual Plan": "升级个人计划",
@@ -5008,7 +4882,7 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
             "Last payment": "最后一次支付",
                 "You have not made any payments.": "您尚未支付任何款项。",
 
-            "Coupon": "优惠劵",
+            "Coupon": "优惠券",
                 "Redeem a coupon": "兑换优惠券",
                 "You don't have an active coupon.": "您没有有效的优惠券。",
                 "* Discount only applies for GitHub Pro": "* 优惠仅限 GitHub Pro。",
@@ -5456,21 +5330,23 @@ I18N["zh-CN"]["settings/billing"] = { // 设置 - 账单和计划
         "static": {
             "Billing Overview": "账单概览",
             "Billing Usage": "计费用量",
+            "AI usage": "AI 用量",
             "Premium request analytics": "高级请求分析",
             "Budgets": "预算",
+            "New monthly budget": "新建月度预算",
             "Billing": "账单",
             "Payment Information": "支付信息",
             "Payment history": "支付历史",
         },
     },
-};
-I18N["zh-CN"]["account/billing/history"] = I18N["zh-CN"]["settings/billing"];
-I18N["zh-CN"]["orgs/settings/billing"] = I18N["zh-CN"]["settings/billing"];
-I18N["zh-CN"]["orgs/billing_managers/new"] = I18N["zh-CN"]["settings/billing"];
-I18N["zh-CN"]["orgs/billing/history"] = I18N["zh-CN"]["settings/billing"];
-I18N["zh-CN"]["orgs/billing/plans"] = I18N["zh-CN"]["settings/billing"];
+}));
+defineI18nAlias(I18N["zh-CN"], "account/billing/history", "settings/billing");
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/billing", "settings/billing");
+defineI18nAlias(I18N["zh-CN"], "orgs/billing_managers/new", "settings/billing");
+defineI18nAlias(I18N["zh-CN"], "orgs/billing/history", "settings/billing");
+defineI18nAlias(I18N["zh-CN"], "orgs/billing/plans", "settings/billing");
 
-I18N["zh-CN"]["settings/education/benefits"] = {  // 设置 - 账单和计划（新）- 教育福利
+defineI18nPage(I18N["zh-CN"], "settings/education/benefits", () => ({  // 设置 - 账单和计划（新）- 教育福利
     "static": {
         ...I18N["zh-CN"]["settings-menu"]["static"],
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"], // 组织设置
@@ -5566,9 +5442,9 @@ I18N["zh-CN"]["settings/education/benefits"] = {  // 设置 - 账单和计划（
         }],
         [/Expires in almost (\d+) years?/, "有效期大约 $1 年"],
     ],
-};
+}));
 
-I18N["zh-CN"]["settings/emails"] = { // 设置 - 电子邮箱
+defineI18nPage(I18N["zh-CN"], "settings/emails", () => ({ // 设置 - 电子邮箱
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         "Connected to Google": "已关联 Google",
@@ -5663,9 +5539,9 @@ I18N["zh-CN"]["settings/emails"] = { // 设置 - 电子邮箱
             "Email settings": "邮箱设置",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/security"] = { // 设置 - 密码和身份身份验证
+defineI18nPage(I18N["zh-CN"], "settings/security", () => ({ // 设置 - 密码和身份身份验证
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         ...I18N["zh-CN"]["confirm-access"]["static"],
@@ -5858,9 +5734,9 @@ I18N["zh-CN"]["settings/security"] = { // 设置 - 密码和身份身份验证
             "Account security": "账户安全",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/auth"] = {
+defineI18nPage(I18N["zh-CN"], "settings/auth", () => ({
     "static": { // 静态翻译
 
         // 查看恢复码 https://github.com/settings/auth/recovery-codes
@@ -5889,9 +5765,9 @@ I18N["zh-CN"]["settings/auth"] = {
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["settings/sessions"] = {
+defineI18nPage(I18N["zh-CN"], "settings/sessions", () => ({
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -5936,9 +5812,9 @@ I18N["zh-CN"]["settings/sessions"] = {
             "Sessions": "会话",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/credentials"] = { // 设置 - 凭证
+defineI18nPage(I18N["zh-CN"], "settings/credentials", () => ({ // 设置 - 凭证
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -5968,9 +5844,9 @@ I18N["zh-CN"]["settings/credentials"] = { // 设置 - 凭证
             "Credentials": "凭证",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/keys"] = { // 设置 - SSH 与 GPG 公钥
+defineI18nPage(I18N["zh-CN"], "settings/keys", () => ({ // 设置 - SSH 与 GPG 公钥
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6035,15 +5911,16 @@ I18N["zh-CN"]["settings/keys"] = { // 设置 - SSH 与 GPG 公钥
     "regexp": [ // 正则翻译
         [/You have successfully added the key \'([^ ]+)\'./, "成功添加密钥 “$1”。"],
         [/Last used within the last (\d+) weeks?/, "$1 周内最后一次使用"],
+        [/^Last used within the last (\d+) months?$/, "最近 $1 个月内使用过"],
     ],
     "title": {
         "static": {
             "SSH and GPG keys": "SSH 与 GPG 密钥",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/ssh"] = { // 设置 - SSH 与 GPG 公钥 - 添加 SSH 公钥
+defineI18nPage(I18N["zh-CN"], "settings/ssh", () => ({ // 设置 - SSH 与 GPG 公钥 - 添加 SSH 公钥
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6059,9 +5936,14 @@ I18N["zh-CN"]["settings/ssh"] = { // 设置 - SSH 与 GPG 公钥 - 添加 SSH �
     },
     "regexp": [ // 正则翻译
     ],
-};
+    "title": {
+        "static": {
+            "Add new SSH key": "添加新 SSH 密钥",
+        },
+    },
+}));
 
-I18N["zh-CN"]["settings/gpg"] = { // 设置 - SSH 与 GPG 公钥 - 添加 GPG 公钥
+defineI18nPage(I18N["zh-CN"], "settings/gpg", () => ({ // 设置 - SSH 与 GPG 公钥 - 添加 GPG 公钥
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6074,9 +5956,14 @@ I18N["zh-CN"]["settings/gpg"] = { // 设置 - SSH 与 GPG 公钥 - 添加 GPG �
     },
     "regexp": [ // 正则翻译
     ],
-};
+    "title": {
+        "static": {
+            "Add new GPG key": "添加新 GPG 密钥",
+        },
+    },
+}));
 
-I18N["zh-CN"]["settings/organizations"] = { // 设置 - 组织
+defineI18nPage(I18N["zh-CN"], "settings/organizations", () => ({ // 设置 - 组织
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6122,9 +6009,9 @@ I18N["zh-CN"]["settings/organizations"] = { // 设置 - 组织
             "Organizations": "组织",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/enterprises"] = { // 设置 - 企业版
+defineI18nPage(I18N["zh-CN"], "settings/enterprises", () => ({ // 设置 - 企业版
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6144,9 +6031,9 @@ I18N["zh-CN"]["settings/enterprises"] = { // 设置 - 企业版
             "Enterprises": "企业",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/blocked_users"] = { // 设置 - 黑名单
+defineI18nPage(I18N["zh-CN"], "settings/blocked_users", () => ({ // 设置 - 黑名单
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6174,6 +6061,7 @@ I18N["zh-CN"]["settings/blocked_users"] = { // 设置 - 黑名单
             "On repositories you haven't contributed to yet, we'll warn you when a user you've blocked has previously made contributions.": "在您还没有贡献的仓库里，当您拉黑的用户之前有贡献时，我们会警告您。",
             "All blocked users": "所有被拉黑的用户",
             "Currently blocked": "当前已拉黑的用户",
+                "Find blocked users": "查找已拉黑的用户",
                 "Search by username, full name, or public email": "按用户名、全名或公开电子邮箱搜索",
                 "User": "用户",
                 "Date blocked": "拉黑日期",
@@ -6207,9 +6095,9 @@ I18N["zh-CN"]["settings/blocked_users"] = { // 设置 - 黑名单
             "Blocked users": "黑名单",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/interaction_limits"] = { // 设置 - 互动限制
+defineI18nPage(I18N["zh-CN"], "settings/interaction_limits", () => ({ // 设置 - 互动限制
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6249,9 +6137,9 @@ I18N["zh-CN"]["settings/interaction_limits"] = { // 设置 - 互动限制
             "Temporary interaction limits": "临时互动限制",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/code_review_limits"] = { // 设置 - 代码审查限制
+defineI18nPage(I18N["zh-CN"], "settings/code_review_limits", () => ({ // 设置 - 代码审查限制
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6279,9 +6167,9 @@ I18N["zh-CN"]["settings/code_review_limits"] = { // 设置 - 代码审查限制
             "Code review limits": "代码审查限制",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/repositories"] = { // 设置 - 仓库
+defineI18nPage(I18N["zh-CN"], "settings/repositories", () => ({ // 设置 - 仓库
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6314,11 +6202,12 @@ I18N["zh-CN"]["settings/repositories"] = { // 设置 - 仓库
     "title": {
         "static": {
             "Repositorys": "仓库",
+            "Repositories": "仓库",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/deleted_repositories"] = { // 设置 - 仓库 - 删除的仓库
+defineI18nPage(I18N["zh-CN"], "settings/deleted_repositories", () => ({ // 设置 - 仓库 - 删除的仓库
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -6347,15 +6236,115 @@ I18N["zh-CN"]["settings/deleted_repositories"] = { // 设置 - 仓库 - 删除�
         [/by/, "由"], // 删除的仓库
         [/Are you sure you want to restore ([^ ]+)?/, "您确定要恢复 $1 吗？"], // 删除的仓库
     ],
-};
+    "title": {
+        "static": {
+            "Deleted Repositories": "删除的仓库",
+        },
+    },
+}));
 
-I18N["zh-CN"]["settings/codespaces"] = { // 设置 - 代码空间
+defineI18nPage(I18N["zh-CN"], "settings/issue-types", () => ({ // 设置 - 议题类型
+    "static": {
+        ...I18N["zh-CN"]["settings-menu"]["static"],
+        "New type": "新建类型",
+        "Customize your issue types. Issue types can be used to classify and manage issues in your repositories.": "自定义议题类型，以便在仓库中对议题进行分类和管理。",
+        "Bug": "缺陷",
+        "Feature": "功能",
+        "A specific piece of work": "一项具体工作",
+        "An unexpected problem or behavior": "意外的问题或行为",
+        "A request, idea, or new functionality": "请求、想法或新功能",
+        "(max 25)": "（最多 25 种）",
+        "/ Create new": "/ 新建类型",
+        "Type name": "类型名称",
+        "Unique name for your issue type": "为议题类型指定唯一名称",
+        "Description": "描述",
+        "What is this type for?": "此类型用于什么？",
+        "Color": "颜色",
+        "Pinned issue fields": "已固定的议题字段",
+        "The fields shown by default when this issue type is selected.": "选择此议题类型时默认显示的字段。",
+        "No pinned fields yet": "尚无固定字段",
+        "You haven't added any fields for this type. Selected fields will appear here.": "您尚未为此类型添加字段。选中的字段将显示在这里。",
+        "Revert changes": "撤销更改",
+        "Danger zone": "危险区域",
+        "Disable issue type": "禁用议题类型",
+        "This will prevent the issue type from being used on new or existing issues.": "禁用后，新建议题和现有议题都无法使用此议题类型。",
+        "Delete issue type": "删除议题类型",
+        "Deleting an issue type will remove it from all existing issues. This action cannot be undone.": "删除议题类型会将其从所有现有议题中移除。此操作无法撤销。",
+    },
+    "regexp": [
+        [/^(\d+) types?$/, "$1 种类型"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Issue Types · ([^·]+) · Create$/, "设置 · 议题类型 · $1 · 新建"],
+            [/^Settings · Issue Types · ([^·]+) · Edit$/, "设置 · 议题类型 · $1 · 编辑"],
+            [/^Settings · Issue Types · ([^·]+)$/, "设置 · 议题类型 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "settings/issue-fields", () => ({ // 设置 - 议题字段
+    "static": {
+        ...I18N["zh-CN"]["settings-menu"]["static"],
+        "New field": "新建字段",
+        "Issue fields let you define structured data to capture for each issue, helping you keep information consistent across all of your repositories.": "议题字段可定义每条议题需要记录的结构化数据，让所有仓库使用一致的信息格式。",
+        "You don’t have any issue fields yet": "您还没有议题字段",
+        "Create your own field, or add a starter set with Priority, Start date, Target date, and Effort. You can edit or delete them anytime.": "您可以创建自己的字段，或添加包含优先级、开始日期、目标日期和工作量的预设字段。您可以随时编辑或删除这些字段。",
+        "Add starter fields": "添加预设字段",
+        "/ New field": "/ 新建字段",
+        "Field name": "字段名称",
+        "Unique name for your issue field": "为议题字段指定唯一名称",
+        "Description": "描述",
+        "What is this field for?": "此字段用于什么？",
+        "Field type": "字段类型",
+        "Text": "文本",
+        "Single Select": "单选",
+        "Multi Select": "多选",
+        "Date": "日期",
+        "Number": "数字",
+        "Add option": "添加选项",
+        "Add option…": "添加选项…",
+        "Label text": "标签文本",
+        "Field Visibility": "字段可见性",
+        "Permissions": "权限",
+        "Choose who should be able to see this field and its value": "选择可以查看此字段及其值的人员",
+        "Restricted": "受限",
+        "Field is visible to you and any repository collaborators": "您和所有仓库协作者均可查看此字段",
+        "Field is visible to anyone viewing the issue": "任何能查看议题的人均可查看此字段",
+        "Pin to issues": "固定到议题",
+        "Choose which": "选择要固定此字段的",
+        "issue types": "议题类型",
+        "show this field when viewing and creating issues.": "。查看或新建议题时将显示此字段。",
+        "Not pinned to any issue types yet": "尚未固定到任何议题类型",
+        "This field will stay hidden in the issue viewer and creator until it is pinned or has a value": "此字段在查看和新建议题时默认隐藏，固定后或具有值时才会显示",
+        "Show this field on the selected issue types when viewing or creating issues.": "查看或新建所选类型的议题时显示此字段。",
+        "Issues without a type": "没有类型的议题",
+        "When the issue has no type": "议题未设置类型时",
+        "Types": "类型",
+        "Bug": "缺陷",
+        "Feature": "功能",
+        "A specific piece of work": "一项具体工作",
+        "An unexpected problem or behavior": "意外的问题或行为",
+        "A request, idea, or new functionality": "请求、想法或新功能",
+        "Pin to selected types": "固定到所选类型",
+    },
+    "title": {
+        "regexp": [
+            [/^Settings · Issue Fields · ([^·]+) · Create$/, "设置 · 议题字段 · $1 · 新建"],
+            [/^Settings · Issue Fields · ([^·]+)$/, "设置 · 议题字段 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "settings/codespaces", () => ({ // 设置 - 代码空间
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
         // 代码空间 https://github.com/settings/codespaces
             "Dotfiles": "点文件",
             "Automatically install dotfiles": "自动安装点文件",
+            "This setting automatically installs your dotfiles in environments created by Codespaces and Copilot cloud agent.": "此设置会在代码空间和 Copilot 云端智能体创建的环境中自动安装您的点文件。",
+            "Learn how to set up your dotfiles.": "了解如何设置点文件。",
             "Codespaces can automatically install your dotfiles into every codespace you create.": "代码空间可以自动将您点文件安装到您创建的每个代码空间。",
             "Learn how to set up your dotfiles for Codespaces.": "了解如何为代码空间设置点文件。",
             "Select repository": "选择仓库",
@@ -6497,9 +6486,9 @@ I18N["zh-CN"]["settings/codespaces"] = { // 设置 - 代码空间
             "Codespaces": "代码空间",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/models"] = {
+defineI18nPage(I18N["zh-CN"], "settings/models", () => ({
     "static": {
         ...I18N["zh-CN"]["settings-menu"]["static"],
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"], // 组织设置
@@ -6523,9 +6512,9 @@ I18N["zh-CN"]["settings/models"] = {
             "Models": "模型",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/packages"] = { // 设置 - 软件包
+defineI18nPage(I18N["zh-CN"], "settings/packages", () => ({ // 设置 - 软件包
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"], // 组织设置
@@ -6579,14 +6568,17 @@ I18N["zh-CN"]["settings/packages"] = { // 设置 - 软件包
             "Packages": "软件包",
         },
     },
-};
-I18N["zh-CN"]["orgs/settings/packages"] = I18N["zh-CN"]["settings/packages"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/packages", "settings/packages");
 
-I18N["zh-CN"]["settings/copilot"] = { // 设置 - GitHub Copilot
+defineI18nPage(I18N["zh-CN"], "settings/copilot", () => ({ // 设置 - GitHub Copilot
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
         // GitHub Copilot https://github.com/settings/copilot/features
+            "Cloud Sandbox paid usage": "云沙箱付费用量",
+            "When enabled, you will be charged for Cloud Sandbox usage that exceeds your included usage.": "启用后，超出套餐包含用量的云沙箱使用量将产生费用。",
+            "Set a budget to control your maximum spend.": "设置预算以控制最高支出。",
             "Trained on billions of lines of code,": "经过数十亿行代码的训练，",
             "turns natural language prompts into coding suggestions across dozens of languages.": "将自然语言提示转换为多种语言的编码建议。",
             "Start free trial": "开始免费试用",
@@ -6809,6 +6801,14 @@ I18N["zh-CN"]["settings/copilot"] = { // 设置 - GitHub Copilot
                 "Choose which repositories Copilot in the cloud should be enabled in. Cloud will only be an environment option where it is enabled for the repository and in the Copilot license policies.": "选择要启用云端 Copilot 的仓库。只有在仓库和 Copilot 许可策略中均启用后，云端才会作为可选环境出现。",
                 "Choose which repositories Coding agent should be enabled in. Coding agent will only be available where it is enabled for the repository and in the Copilot license policies.": "选择要启用编程智能体的仓库。编程智能体仅在为该仓库启用并符合 Copilot 许可证政策的情况下可用。",
                 "Choose which repositories Copilot cloud agent should be enabled in. Copilot cloud agent will only be available where it is enabled for the repository and in the Copilot license policies.": "选择要启用 Copilot 云端智能体的仓库。Copilot 云端智能体仅在为该仓库启用并符合 Copilot 许可证政策的情况下可用。",
+                "Choose which repositories Copilot cloud agent should be enabled in. You can select up to 500 repositories or enable all repositories. Copilot cloud agent will only be available where it is enabled for the repository and in the Copilot license policies.": "选择要启用 Copilot 云端智能体的仓库。您最多可选择 500 个仓库，也可为所有仓库启用。只有在仓库和 Copilot 许可策略中均已启用时，才能使用 Copilot 云端智能体。",
+            "With Agent Merge, Copilot can watch your pull requests, get them ready to merge and keep them ready to merge.": "借助 Agent Merge，Copilot 可以监控您的拉取请求，使其达到并保持可合并状态。",
+            "Enable Agent Merge automatically for pull requests I create": "为我创建的拉取请求自动启用 Agent Merge",
+            "Turn on Agent Merge when I create a pull request in the ready state or mark a draft pull request as ready for review. Applies to pull requests I create in any repository": "当我创建可供审查的拉取请求，或将草稿拉取请求标记为可供审查时，启用 Agent Merge。此设置适用于我在任何仓库中创建的拉取请求",
+            "Dotfiles": "点文件",
+            "Automatically install dotfiles": "自动安装点文件",
+            "This setting installs your dotfiles in environments created by Copilot in the cloud and Codespaces.": "此设置会在云端 Copilot 和代码空间创建的环境中安装您的点文件。",
+            "Learn how to set up your dotfiles.": "了解如何设置点文件。",
 
                 "No repositories": "无仓库",
                 // 所有
@@ -6856,11 +6856,12 @@ I18N["zh-CN"]["settings/copilot"] = { // 设置 - GitHub Copilot
         "static": {
             "Copilot coding agent": "Copilot 编程智能体",
             "Copilot cloud agent": "Copilot 云端智能体",
+            "Copilot in the cloud": "云端 Copilot",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/pages"] = { // 设置 - GitHub Pages
+defineI18nPage(I18N["zh-CN"], "settings/pages", () => ({ // 设置 - GitHub Pages
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"], // 组织设置菜单
@@ -6903,10 +6904,16 @@ I18N["zh-CN"]["settings/pages"] = { // 设置 - GitHub Pages
         [/Successfully verified/, "已成功验证"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
-I18N["zh-CN"]["orgs/settings/pages"] = I18N["zh-CN"]["settings/pages"];
+    "title": {
+        "static": {
+            "Pages": "GitHub Pages",
+            "Add a Pages verified domain": "添加 GitHub Pages 验证域名",
+        },
+    },
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/pages", "settings/pages");
 
-I18N["zh-CN"]["settings/replies"] = { // 设置 - 快捷回复
+defineI18nPage(I18N["zh-CN"], "settings/replies", () => ({ // 设置 - 快捷回复
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         "Loading preview…": "载入预览…",
@@ -6934,9 +6941,9 @@ I18N["zh-CN"]["settings/replies"] = { // 设置 - 快捷回复
             "Saved replies": "快捷回复",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/security_analysis"] = { // 设置 - 代码安全性与分析
+defineI18nPage(I18N["zh-CN"], "settings/security_analysis", () => ({ // 设置 - 代码安全性与分析
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -7096,9 +7103,9 @@ I18N["zh-CN"]["settings/security_analysis"] = { // 设置 - 代码安全性与�
             "Security & analysis": "安全与分析",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/installations"] = { // 设置 - 应用/安装的 GitHub 应用
+defineI18nPage(I18N["zh-CN"], "settings/installations", () => ({ // 设置 - 应用/安装的 GitHub 应用
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
@@ -7313,14 +7320,14 @@ I18N["zh-CN"]["settings/installations"] = { // 设置 - 应用/安装的 GitHub 
             "Authorized OAuth Apps": "授权的 OAuth 应用",
         },
     },
-};
-I18N["zh-CN"]["settings/apps/authorizations"] = I18N["zh-CN"]["settings/installations"];
-I18N["zh-CN"]["settings/applications"] = I18N["zh-CN"]["settings/installations"];
-I18N["zh-CN"]["settings/connections/applications"] = I18N["zh-CN"]["settings/installations"];
-I18N["zh-CN"]["orgs/settings/installations"] = I18N["zh-CN"]["settings/installations"];
-I18N["zh-CN"]["orgs/policies/applications"] = I18N["zh-CN"]["settings/installations"];
+}));
+defineI18nAlias(I18N["zh-CN"], "settings/apps/authorizations", "settings/installations");
+defineI18nAlias(I18N["zh-CN"], "settings/applications", "settings/installations");
+defineI18nAlias(I18N["zh-CN"], "settings/connections/applications", "settings/installations");
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/installations", "settings/installations");
+defineI18nAlias(I18N["zh-CN"], "orgs/policies/applications", "settings/installations");
 
-I18N["zh-CN"]["settings/reminders"] = { // 设置 - 定时提醒
+defineI18nPage(I18N["zh-CN"], "settings/reminders", () => ({ // 设置 - 定时提醒
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -7368,9 +7375,9 @@ I18N["zh-CN"]["settings/reminders"] = { // 设置 - 定时提醒
             "Scheduled reminders": "定时提醒",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/security-log"] = { // 设置 - 安全日志
+defineI18nPage(I18N["zh-CN"], "settings/security-log", () => ({ // 设置 - 安全日志
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -7455,9 +7462,9 @@ I18N["zh-CN"]["settings/security-log"] = { // 设置 - 安全日志
             "Security log": "安全日志",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/sponsors-log"] = { // 设置 - 赞助日志
+defineI18nPage(I18N["zh-CN"], "settings/sponsors-log", () => ({ // 设置 - 赞助日志
     "static": { // 静态翻译
         ...I18N["zh-CN"]["settings-menu"]["static"],
 
@@ -7480,11 +7487,12 @@ I18N["zh-CN"]["settings/sponsors-log"] = { // 设置 - 赞助日志
     "title": {
         "static": {
             "Sponsorship Log": "赞助日志",
+            "Sponsorship log": "赞助日志",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/apps"] = { // 设置 - 开发者设置/GitHub 应用
+defineI18nPage(I18N["zh-CN"], "settings/apps", () => ({ // 设置 - 开发者设置/GitHub 应用
     "static": { // 静态翻译
         "Developer Settings": "开发者设置",
         "GitHub Apps": "GitHub 应用",
@@ -8077,10 +8085,10 @@ I18N["zh-CN"]["settings/apps"] = { // 设置 - 开发者设置/GitHub 应用
             "New OAuth Application": "新 OAuth 应用",
         },
     },
-};
-I18N["zh-CN"]["orgs/settings/apps/new"] = I18N["zh-CN"]["settings/apps"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/apps/new", "settings/apps");
 
-I18N["zh-CN"]["settings/developers"] = { // 设置 - 开发者设置/OAuth 应用
+defineI18nPage(I18N["zh-CN"], "settings/developers", () => ({ // 设置 - 开发者设置/OAuth 应用
     "static": { // 静态翻译
         "New OAuth app": "新建 OAuth 应用",
             "Developer Settings": "开发者设置",
@@ -8110,9 +8118,9 @@ I18N["zh-CN"]["settings/developers"] = { // 设置 - 开发者设置/OAuth 应�
             "Developer applications": "开发者应用",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["settings/applications/new"] = { // 设置 - 开发者设置/OAuth 应用
+defineI18nPage(I18N["zh-CN"], "settings/applications/new", () => ({ // 设置 - 开发者设置/OAuth 应用
     "static": { // 静态翻译
 
         // 注册 OAuth 应用 https://github.com/settings/applications/new
@@ -8140,10 +8148,10 @@ I18N["zh-CN"]["settings/applications/new"] = { // 设置 - 开发者设置/OAuth
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
-I18N["zh-CN"]["orgs/settings/applications/new"] = I18N["zh-CN"]["settings/applications/new"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/applications/new", "settings/applications/new");
 
-I18N["zh-CN"]["settings/personal-access-tokens"] = { // 设置 - 开发者设置/个人访问令牌
+defineI18nPage(I18N["zh-CN"], "settings/personal-access-tokens", () => ({ // 设置 - 开发者设置/个人访问令牌
     "static": { // 静态翻译
             "Developer Settings": "开发者设置",
             "GitHub Apps": "GitHub 应用",
@@ -8619,11 +8627,11 @@ I18N["zh-CN"]["settings/personal-access-tokens"] = { // 设置 - 开发者设置
             "New Personal Access Token (Classic)": "新建个人访问令牌（经典）",
         },
     },
-};
-I18N["zh-CN"]["settings/tokens"] = I18N["zh-CN"]["settings/personal-access-tokens"];
+}));
+defineI18nAlias(I18N["zh-CN"], "settings/tokens", "settings/personal-access-tokens");
 
 // 仓库相关==
-I18N["zh-CN"]["repository-public"] = { // 仓库 - 公共部分
+defineI18nPage(I18N["zh-CN"], "repository-public", () => ({ // 仓库 - 公共部分
     "static": { // 静态翻译
         // 仓库页面 /<user-name>/<repo-name>/
             // 被 GitHub 官方禁用
@@ -8709,6 +8717,10 @@ I18N["zh-CN"]["repository-public"] = { // 仓库 - 公共部分
             "Security and quality": "安全和质量",
             "Insights": "洞察",
             "Settings": "设置",
+
+            // 标签栏下方小字
+                "Only collaborators can create issues": "仅协作者可以创建议题",
+                "Only collaborators can create PRs": "仅协作者可以创建拉取请求",
 
             "Additional navigation options": "更多导航选项", // 小屏
             "View all files": "查看所有文件", //Android UA 下出现
@@ -8976,9 +8988,9 @@ I18N["zh-CN"]["repository-public"] = { // 仓库 - 公共部分
         // 提交 - 作者窗
         [/(\d+) authors?/, "$1 作者"],
     ],
-};
+}));
 
-I18N["zh-CN"]["page-new-repo"] = {// 仓库 - 新建/导入/复刻仓库
+defineI18nPage(I18N["zh-CN"], "page-new-repo", () => ({// 仓库 - 新建/导入/复刻仓库
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -9236,14 +9248,14 @@ I18N["zh-CN"]["page-new-repo"] = {// 仓库 - 新建/导入/复刻仓库
             [/Fork/, "复刻"],
         ],
     },
-};
-I18N["zh-CN"]["new"] = I18N["zh-CN"]["page-new-repo"];
-I18N["zh-CN"]["new/import"] = I18N["zh-CN"]["page-new-repo"];
-I18N["zh-CN"]["repository/import"] = I18N["zh-CN"]["page-new-repo"];
-I18N["zh-CN"]["repository/fork"] = I18N["zh-CN"]["page-new-repo"];
-I18N["zh-CN"]["orgs/repositories/new"] = I18N["zh-CN"]["page-new-repo"];
+}));
+defineI18nAlias(I18N["zh-CN"], "new", "page-new-repo");
+defineI18nAlias(I18N["zh-CN"], "new/import", "page-new-repo");
+defineI18nAlias(I18N["zh-CN"], "repository/import", "page-new-repo");
+defineI18nAlias(I18N["zh-CN"], "repository/fork", "page-new-repo");
+defineI18nAlias(I18N["zh-CN"], "orgs/repositories/new", "page-new-repo");
 
-I18N["zh-CN"]["repository"] = { // 仓库页面 /<user-name>/<repo-name>/
+defineI18nPage(I18N["zh-CN"], "repository", () => ({ // 仓库页面 /<user-name>/<repo-name>/
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -9719,7 +9731,6 @@ I18N["zh-CN"]["repository"] = { // 仓库页面 /<user-name>/<repo-name>/
             "Enter a valid URL": "请输入有效的 URL",
             "Use your GitHub Pages website": "使用您的 GitHub Pages 站点",
             "Topics": "主题",
-                "Add topics": "添加主题",
                 "(press backspace or delete to remove)": "（按退格键或删除键移除）",
             "(separate with spaces)": "（空格分隔）",
             "Suggested:": "建议：",
@@ -9929,16 +9940,16 @@ I18N["zh-CN"]["repository"] = { // 仓库页面 /<user-name>/<repo-name>/
             [/(.+) at (.+)/, "$1 在分支 $2"],
         ],
     },
-};
-I18N["zh-CN"]["repository/tree"] = I18N["zh-CN"]["repository"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/tree", "repository");
 
-I18N["zh-CN"]["repository/milestones"] = { // 仓库 - 里程碑页面
+defineI18nPage(I18N["zh-CN"], "repository/milestones", () => ({ // 仓库 - 里程碑页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
+        ...I18N["zh-CN"]["repository/issues-sidebar"]["static"],
 
         // 里程碑页面 /<user-name>/<repo-name>/milestones
             "Labels": "标签",
-            "Milestones": "里程碑",
 
             "You haven’t created any Milestones.": "您尚未创建任何里程碑。",
             "Use Milestones to create collections of Issues and Pull Requests for a particular release or project.": "使用里程碑为特定版本或项目创建议题和拉取请求的集合。",
@@ -9999,14 +10010,15 @@ I18N["zh-CN"]["repository/milestones"] = { // 仓库 - 里程碑页面
         [/([\d,]+) Closed/, "$1 已关闭"],
         [/(\d+\%) completed/, "$1 已完成"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/milestone"] = I18N["zh-CN"]["repository/milestones"]; // 仓库 - 某里程碑
+defineI18nAlias(I18N["zh-CN"], "repository/milestone", "repository/milestones"); // 仓库 - 某里程碑
 
-I18N["zh-CN"]["repository/pull_issue_public"] = { // 仓库 - 议题和拉取请求页面公共部分
+defineI18nPage(I18N["zh-CN"], "repository/pull_issue_public", () => ({ // 仓库 - 议题和拉取请求页面公共部分
     "static": { // 静态翻译
         // pull 与 request 公共词条
             "Select all": "全选",
+            "React": "添加表情回应",
             "Status": "状态检查",
             "Feedback": "反馈",
                 "Hate it": "非常不喜欢",
@@ -10359,10 +10371,18 @@ I18N["zh-CN"]["repository/pull_issue_public"] = { // 仓库 - 议题和拉取请
             "code of conduct": "行为准则",
             "contributing guidelines": "贡献准则",
 
+            // 评论编辑器
+            "Select an item": "选择一项",
+            "Search saved replies": "搜索快捷回复",
+            "Create new": "新建",
+            "Comment can not be empty": "评论不能为空",
+
             // 被锁定
                 "This conversation has been locked as": "此对话已锁定为",
                     "and limited to collaborators.": "，并限制与协作者对话。",
                 "You can't perform this action at this time.": "您此时不能操作。",
+
+                "An owner of this repository has limited the ability to comment to users that are collaborators on this repository.": "仓库所有者限制评论。",
 
             // 底部赞助
                 "Show your support for": "通过赞助来表达您对",
@@ -10389,21 +10409,36 @@ I18N["zh-CN"]["repository/pull_issue_public"] = { // 仓库 - 议题和拉取请
         [/(\d+) hidden conversations/, "$1 条隐藏对话"],
         [/Ears burning\? Get @([^ ]+) mentions with/, "耳朵要炸了？如果只需要查看提及了 $1 的内容，请使用"]
     ]
-};
+}));
 
-I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
+defineI18nPage(I18N["zh-CN"], "repository/issues-sidebar", () => ({ // 仓库 - 议题侧栏
+    "static": {
+        "Assigned to me": "分配给您",
+        "Created by me": "由您创建",
+        "Mentioned": "提及",
+        "Recent activity": "最近活动",
+        "Views": "视图",
+        "Milestones": "里程碑",
+        "Collapse sidebar": "折叠侧边栏",
+        "Expand sidebar": "展开侧边栏",
+        "Open Issues sidebar navigation": "打开议题侧栏导航",
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/issues", () => ({ // 仓库 - 议题页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository/pull_issue_public"]["static"],
+        ...I18N["zh-CN"]["repository/issues-sidebar"]["static"],
 
         // 仓库 --> 议题 标签卡/<user-name>/<repo-name>/issues
         // /<user-name>/<repo-name>/labels/<label-name>
-            "Views": "视图",
             // 欢迎信息
             "Welcome to issues!": "欢迎关注议题！",
             "Issues are used to track todos, bugs, feature requests, and more. As issues are created, they’ll appear here in a searchable and filterable list. To get started, you should": "议题用于跟踪待办事项、错误、功能请求等。创建议题后，它们将出现在可搜索和可筛选的列表中。要开始，您应该",
             "create an issue": "创建议题",
                 "Open issue creation in fullscreen": "全屏", // 有议题模板时
+                "Issue creation is restricted in this repository": "此仓库议题创建受限", // 所有者设置
 
             "Label issues and pull requests for new contributors": "标记新贡献者的议题和拉取请求",
             "Now, GitHub will help potential first-time contributors": "现在，GitHub 将帮助潜在的首次贡献者",
@@ -10417,14 +10452,15 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
             "Filter by assignees": "筛选受理人",
                 "No assignees": "无人受理",
 
-            // 左侧栏
-            "Assigned to me": "分配给您",
-            "Created by me": "由您创建",
-            "Mentioned": "提及",
-            "Recent activity": "最近活动",
-
-            "Collapse sidebar": "折叠侧边栏",
-            "Expand sidebar": "展开侧边栏",
+            // 议题视图 /<user-name>/<repo-name>/issues/views
+            "Shared": "共享",
+            "No private views yet": "暂无私有视图",
+            "No shared views yet": "暂无共享视图",
+            "Collapse Private": "折叠私有视图",
+            "Expand Private": "展开私有视图",
+            "Collapse Shared": "折叠共享视图",
+            "Expand Shared": "展开共享视图",
+            "Updated": "最后更新",
 
             // 新版内容
                 // 顶部
@@ -10494,7 +10530,6 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
                 //"Create sub-issue": "创建子议题",
                     // 窗口
                         "Create new issue": "新建议题",
-                            "Select an item": "选择项目",
                                 "Select repository": "选择仓库",
                             "Templates and forms": "模板和表单",
                                 // 空白议题
@@ -10797,6 +10832,20 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
 
             "Edit": "编辑",
             "Issue body actions": "菜单", // 原文过于啰嗦，直接省略
+                "Block user": "拉黑用户",
+            "Move up": "上移",
+            "Move down": "下移",
+            "Convert to issue": "转换为议题",
+            "Convert to sub-issue": "转换为子议题",
+                "Draft with Copilot": "使用 Copilot 起草",
+            "Add artifact": "添加工件",
+                "Add link": "添加链接",
+                    "Link title": "链接标题",
+                    "Use a full URL, like https://github.com/owner/repo.": "请输入完整网址，例如 https://github.com/owner/repo。",
+                "Create artifact": "创建工件",
+                "Create HTML artifact": "创建 HTML 工件",
+            "– with": "– 协同",
+            "Please follow this repository's": "请遵守此仓库的",
 
             // 状态词 同 /<user-name>/<repo-name>/pull/<id>
             "changed the title": "修改了标题",
@@ -10885,6 +10934,23 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
 
             // 右侧栏 补充
             "Metadata": "元数据", // 小屏模式
+                "Edit Assignees": "编辑受理人",
+                    "Select assignees": "选择受理人",
+                "Edit Labels": "编辑标签",
+                "Edit Type": "编辑类型",
+                    "A specific piece of work": "一项具体工作",
+                    "An unexpected problem or behavior": "意外的问题或行为",
+                    "A request, idea, or new functionality": "请求、想法或新功能",
+                "Fields": "字段",
+                    "Add fields": "添加字段",
+                    "to track more details about your issues.": "以跟踪议题的更多详细信息。",
+                "Edit Projects": "编辑项目",
+                "Edit Milestone": "编辑里程碑",
+                    "No milestones were found": "未找到里程碑",
+                    "Try searching with a different query for results.": "请尝试使用其他关键词搜索。",
+                "Edit Relationships": "编辑关系",
+                "Edit Development": "编辑开发关联",
+                "Issue actions": "议题操作",
                 // "Development": "开发",
                     "Code with agent mode": "智能体模式编程",
                         "Select code repository": "选择仓库",
@@ -10892,11 +10958,22 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
                     "No branches or pull requests": "没有分支或拉取请求",
                     "Shows branches and pull requests linked to this issue.": "显示与该议题相关的分支和拉取请求。",
                     "Create a branch": "创建分支",
-                    "for this issue or link a pull request.": "为这个议题或关联一个拉取请求",
+                    "for this issue or link a pull request.": "，或关联拉取请求。",
                     "When branches are created from issues, their pull requests are automatically linked.": "当从议题中创建分支时，它们的拉取请求会自动关联。",
 
                     // 关系
                         "Add parent": "添加父议题",
+                        "Back to repository selection": "返回仓库选择",
+                        "Mark as blocked by": "标记为受其他议题阻塞",
+                            "Mark current issue as blocked by…": "选择阻塞当前议题的议题…",
+                        "Mark as blocking": "标记为阻塞其他议题",
+                            "Mark current issue as blocking…": "选择被当前议题阻塞的议题…",
+                        "Add relates to": "添加关联议题",
+                            "Mark issues that relate to the current issue…": "选择与当前议题关联的议题…",
+                        "Add security alert": "添加安全警报",
+                            "Search alerts...": "搜索警报…",
+                            "No alerts found": "未找到警报",
+                            "Try changing your search term or selecting a different repository.": "请尝试更换关键词或选择其他仓库。",
                         "Select a repository": "选择一个仓库",
                         "Change or remove parent": "更改或移除父议题",
                             "Selected": "当前",
@@ -10941,7 +11018,8 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
                     // 进展
                         "Link a branch or pull request": "关联分支或拉取请求",
                         "Select a repository to search for branches and pull requests or": "选择一个仓库来搜索分支和拉取请求或",
-                        "create a branch": "创建一分支",
+                        "create a branch": "创建分支",
+                        "Return to repository picker": "返回仓库选择器",
                         "Search pull requests": "搜索拉取请求",
                         "Search for repositories": "搜索仓库",
                         "Link a branch, pull request, or": "关联分支、拉取请求或",
@@ -11038,13 +11116,11 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
                 "Are you sure you'd like to delete this comment?": "您确定要删除这条评论吗？",
             // 关闭议题
                 "You do not have permissions to close this issue": "您没有权限关闭此议题",
-            "Comment can not be empty": "评论不能为空",
             "Add files": "添加文件", // 小屏模式
 
         // 议题标签管理 /<user-name>/<repo-name>/issues/labels
         // 仓库 --> 标签页面 /<user-name>/<repo-name>/labels
             "Labels": "标签",
-            "Milestones": "里程碑",
             "Search all labels": "搜索所有标签",
 
 
@@ -11221,10 +11297,10 @@ I18N["zh-CN"]["repository/issues"] = { // 仓库 - 议题页面
             [/Issues?/, "议题"],
         ],
     },
-};
-I18N["zh-CN"]["repository/labels"] = I18N["zh-CN"]["repository/issues"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/labels", "repository/issues");
 
-I18N["zh-CN"]["repository/pulls"] = { // 仓库 - 拉取请求页面
+defineI18nPage(I18N["zh-CN"], "repository/pulls", () => ({ // 仓库 - 拉取请求页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository/issues"]["static"],
@@ -11321,14 +11397,95 @@ I18N["zh-CN"]["repository/pulls"] = { // 仓库 - 拉取请求页面
             [/Pull requests/, "拉取请求"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
+defineI18nPage(I18N["zh-CN"], "repository/pull", () => ({ // 仓库 - 某个拉取请求页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository/pull_issue_public"]["static"],
 
         // 某条具体的拉取请求 /<user-name>/<repo-name>/pull/<id> >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+            // 新版概况
+                "opened": "打开于",
+                "Base branch:": "基础分支：",
+                "Head branch:": "头分支：",
+                "Pull request navigation": "拉取请求导航",
+                "View Conversation page": "查看对话页面",
+                "Temporarily return to the classic view": "暂时返回经典视图",
+                "Turn off Overview preview": "关闭概况预览",
+
+            // 新版概况：合并状态
+                "Gathering the council of rubber ducks…": "正在召集橡皮鸭开会…",
+                "Expand checks": "展开检查",
+                "Collapse checks": "折叠检查",
+                "Merging is currently blocked. Click to view details in the merge panel.": "当前无法合并。点击可在合并面板中查看详情。",
+                "merge conflicts": "合并冲突",
+                "Resolve the": "请解决",
+                "before this can merge.": "后再合并。",
+                "Files with merge conflicts": "存在合并冲突的文件",
+                "No checks have been reported for this pull request yet.": "此拉取请求尚无检查结果。",
+                "Approvals": "批准",
+                "Reviewed": "已审查",
+                "No approvals required": "无需批准",
+
+            // 新版概况：侧栏与旧版功能入口
+                "Status and details": "状态和详情",
+                "No reviewers": "暂无审查者",
+                "No reviewers available": "暂无可选审查者",
+                "No reviewers are available for this pull request.": "此拉取请求没有可选的审查者。",
+                "Select projects": "选择项目",
+                "Deployments": "部署",
+                "No deployments yet": "暂无部署",
+                "Looking for an old friend?": "在找熟悉的功能？",
+                "Try visiting the new homes for": "试试前往新版",
+                "merge box": "合并框",
+                "and the": "和",
+                "timeline": "时间线",
+                "Open panel": "打开面板",
+                "Close panel": "关闭面板",
+                "Close comments panel": "关闭评论面板",
+                "Close Copilot panel": "关闭 Copilot 面板",
+
+            // 新版概况：活动时间线
+                "Since this pull request was created": "自此拉取请求创建以来",
+                "Activity (since this pull request was created)": "活动（自此拉取请求创建以来）",
+                "No new activity": "暂无新活动",
+                "View all activity": "查看所有活动",
+                "Filter activity": "筛选活动",
+                "Loading activity": "正在加载活动",
+                "Activity type": "活动类型",
+                "Base changes and force pushes": "基础分支更改和强制推送",
+                "Commented reviews": "仅发表评论的审查",
+                "Conversation comments": "对话评论",
+                "State changes": "状态更改",
+                "Review requests": "审查请求",
+                "Description edits": "描述编辑",
+                "Actor": "操作人",
+                "Since": "起始时间",
+                "Any time": "不限时间",
+                "Past 24 hours": "过去 24 小时",
+                "Past 7 days": "过去 7 天",
+                "Past 30 days": "过去 30 天",
+                "Search loaded activity by username, automation name, commit summary, or commit SHA. All words must match; use quotes for a phrase. Combine text with type:, actor: (login or ID), and since: (available preset or ISO timestamp). Use commas for multiple types or actors.": "按用户名、自动化名称、提交摘要或提交 SHA 搜索已加载的活动。所有词都必须匹配，搜索短语时请使用引号。可使用 type:、actor:（登录名或 ID）和 since:（预设值或 ISO 时间戳）筛选。多个类型或操作人用逗号分隔。",
+
+            // 新版概况：评论与审查
+                "Skip comments": "跳过评论",
+                "Additional comment filters": "更多评论筛选条件",
+                "Filter comments by author": "按作者筛选评论",
+                "Loading comments": "正在加载评论",
+                "Loading comments...": "正在加载评论…",
+                "No comments available": "暂无评论",
+                "Review": "审查",
+                "Review event": "审查结果",
+
+            // 新版概况：Copilot 面板
+                "Ask about the pull request:": "询问有关此拉取请求的问题：",
+                "Ask anything or type @ to add context": "询问任何问题或输入 @ 来添加上下文",
+                "Summarize the high level changes made": "概述主要更改",
+                "Help me review this pull request": "帮我审查此拉取请求",
+                "What feedback is unresolved?": "哪些反馈尚未解决？",
+                "Loading threads…": "正在加载会话…",
+
             // 顶部提醒
                 "The head ref may contain hidden characters:": "头部引用可能包含隐藏字符：",
                 "Your review was submitted on a merged pull request.": "您的审查已提交，一个合并的拉取请求。",
@@ -11352,6 +11509,12 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
                 "Are you sure you want to change the base?": "您确定要更改基础分支吗？",
                 "Some commits from the old base branch may be removed from the timeline, and old review comments may become outdated.": "旧的基础分支的一些提交可能会从时间线上移除，而旧的审查意见可能会变得过时。",
                 "Change base": "更改基础分支",
+
+            "Try the Overview page": "试用概览页",
+            "Try the new pull requests Overview page!": "试用新拉取请求概览页！",
+                "Focus on what matters most and take action with confidence.": "专注于最重要的事情并充满信心地采取行动。",
+                "Try Overview": "现在尝试",
+                "Not now": "以后再说",
 
             "View status": "查看状态",
             "Not ready": "未准备好",
@@ -11545,6 +11708,9 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
                     "completed after": "总耗时", // 示例：总耗时 11分45秒
                     "failed after": "失败于",
 
+                // 锁定对话词条下方
+                "Archive pull request": "存档拉取请求",
+
             // 讨论标签卡 主页
             "Refresh": "刷新",
 
@@ -11700,6 +11866,7 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
                 "You're not authorized to push to this branch. Visit": "您没有权限推送到此分支。请访问",
                     "for more information.": "获取更多信息。",
                 // 新版合并界面
+                "Merge is blocked": "合并被阻止",
                 "Merge is not an allowed merge method in this repository.": "合并不是此仓库允许的合并方法。",
                 "Pull request cannot be merged because it has a merge conflict.": "由于存在合并冲突，无法合并拉取请求。",
                 "User does not have push access to the repository.": "用户无权推送到此仓库。",
@@ -11771,6 +11938,28 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
                 "You’re not": "您无",
                 "authorized": "权限",
                 "to merge this pull request.": "合并此拉取请求。",
+
+            "Copilot can watch this pull request": "Copilot 可以查看此拉取请求",
+                "Copilot can monitor this pull request for failed Actions workflows and merge conflicts and fix them automatically.": "Copilot 可以监控此拉取请求，检测 Actions 失败工作流以及合并冲突，并自动进行修复",
+
+            "Copilot is watching this pull request": "Copilot 正在观察此拉取请求",
+                "Copilot will resolve merge conflicts. Fixing failed Actions workflows is off.": "Copilot 将解决合并冲突",
+                "Copilot is resolving merge conflicts.": "Copilot 解决合并冲突中。",
+                "Copilot finished resolving merge conflicts.": "Copilot 已解决合并冲突",
+
+                "Unassign Copilot": "取消",
+                    "Choose which actions Copilot can take": "选择 Copilot 可用操作",
+
+                    "Automatic actions": "自动操作",
+                        "Fix failed Actions workflows": "修复失败 Actions 工作流",
+                            "Identify the root cause of failed Actions workflows, apply a fix and validate the result.": "识别 Actions 工作流失败根因，应用修复并验证结果。",
+                        "Resolve merge conflicts": "解决合并冲突",
+                            "Merge the pull request's base branch into this branch and resolve conflicts.": "合并此拉取请求的基础分支到此分支并解决冲突。",
+                            "Turning this off unassigns Copilot.": "关掉此 Copilot。",
+
+            "Copilot cannot watch this pull request": "Copilot 无法查看此拉取请求",
+                "Agent Merge is not supported for pull requests from forks.": "智能体合并不支持来自复刻的拉取请求。",
+                "Watch and fix": "查看并修复",
 
             "Merge pull request": "合并拉取请求",
                 "Merging is blocked due to failing merge requirements": "由于未满足合并要求，合并已被阻止。",
@@ -11882,6 +12071,8 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
 
                 "Edit on the web": "在线编辑",
                 "Fix with Copilot": "使用 Copilot 修复",
+                "Watch with Copilot": "使用 Copilot 观察",
+                    "Automatically resolve merge conflicts in this pull request.": "自动解决合并冲突",
             "Conflicting files": "冲突的文件:",
 
             "Require approval from specific reviewers before merging": "合并前需要特定审查者批准",
@@ -12446,6 +12637,10 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
         [/added a commit to ([^ ]+) that referenced this pull request/, "向 $1 添加一个提交，其中引用了此拉取请求"],
         [/Missing successful active ([^ ]+) deployment./, "未成功激活 $1 部署。"], // 新本合并页面
 
+        [/^([\d,]+) additional commits?$/, "另有 $1 个提交"],
+        [/^Request up to (\d+) reviewers$/, "最多可请求 $1 位审查者"],
+        [/^([\d,]+) workflows? approval pending$/, "$1 个工作流等待批准"],
+        [/^([\d,]+) workflows? approval pending\. Checks awaiting conflict resolution$/, "$1 个工作流等待批准。检查将在解决冲突后继续"],
         [/(\d+) in progress checks?/, "$1 个正在进行的检查"],
         [/(\d+) in progress(es)?/, "$1 个正在进行的检查"],
         [/(\d+) skipped and (\d+) successful checks?/, "$1 个跳过, $2 个成功检查"],
@@ -12533,9 +12728,9 @@ I18N["zh-CN"]["repository/pull"] = { // 仓库 - 某个拉取请求页面
             [/(.+) by (.+) · Pull Request #(\d+) · (.+)/, "$1 作者：$2 · 拉取请求 #$3 · $4"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/compare"] = { // 仓库 - 比较并创建拉取请求
+defineI18nPage(I18N["zh-CN"], "repository/compare", () => ({ // 仓库 - 比较并创建拉取请求
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -12823,9 +13018,9 @@ I18N["zh-CN"]["repository/compare"] = { // 仓库 - 比较并创建拉取请求
             [/Compare/, "比较"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/commit"] = { // 仓库 - 提交页面
+defineI18nPage(I18N["zh-CN"], "repository/commit", () => ({ // 仓库 - 提交页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -13129,9 +13324,9 @@ I18N["zh-CN"]["repository/commit"] = { // 仓库 - 提交页面
             [/Commits/, "提交"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/blob"] = { // 仓库 - 浏览代码
+defineI18nPage(I18N["zh-CN"], "repository/blob", () => ({ // 仓库 - 浏览代码
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -13402,10 +13597,10 @@ I18N["zh-CN"]["repository/blob"] = { // 仓库 - 浏览代码
             [/(.+) at (.+?) · (.+)/, "$1 在分支 $2 · $3"],
         ],
     },
-};
-I18N["zh-CN"]["repository/blame"] = I18N["zh-CN"]["repository/blob"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/blame", "repository/blob");
 
-I18N["zh-CN"]["repository/discussions"] = { // 讨论页面
+defineI18nPage(I18N["zh-CN"], "repository/discussions", () => ({ // 讨论页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["orgs-public"]["static"],
@@ -13989,10 +14184,10 @@ I18N["zh-CN"]["repository/discussions"] = { // 讨论页面
             [/New Discussion · (.+) · Category selection/, "新讨论 · $1 · 分类选择"],
         ],
     },
-};
-I18N["zh-CN"]["repository/orgs/discussions"] = I18N["zh-CN"]["repository/discussions"] ;
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/orgs/discussions", "repository/discussions");
 
-I18N["zh-CN"]["repository/actions"] = { // 仓库 - 操作页面
+defineI18nPage(I18N["zh-CN"], "repository/actions", () => ({ // 仓库 - 操作页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -14550,10 +14745,10 @@ I18N["zh-CN"]["repository/actions"] = { // 仓库 - 操作页面
             [/Caches/, "缓存"],
         ],
     },
-};
-I18N["zh-CN"]["repository/runs"] = I18N["zh-CN"]["repository/actions"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/runs", "repository/actions");
 
-I18N["zh-CN"]["repository/deployments"] = { // 仓库 - 部署页面
+defineI18nPage(I18N["zh-CN"], "repository/deployments", () => ({ // 仓库 - 部署页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -14648,9 +14843,9 @@ I18N["zh-CN"]["repository/deployments"] = { // 仓库 - 部署页面
             [/Deployments/, "部署"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/attestations"] = { // 仓库 - 证书页面
+defineI18nPage(I18N["zh-CN"], "repository/attestations", () => ({ // 仓库 - 证书页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -14700,9 +14895,9 @@ I18N["zh-CN"]["repository/attestations"] = { // 仓库 - 证书页面
             [/Attestations/, "证书"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/watchers"] = { // 仓库 - 关注者页面
+defineI18nPage(I18N["zh-CN"], "repository/watchers", () => ({ // 仓库 - 关注者页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -14715,9 +14910,9 @@ I18N["zh-CN"]["repository/watchers"] = { // 仓库 - 关注者页面
         ...I18N["zh-CN"]["repository-public"]["regexp"],
         // [/Joined/,"加入于"], // 追星者，关注者页面
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/stargazers"] = { // 仓库 - 追星者页面
+defineI18nPage(I18N["zh-CN"], "repository/stargazers", () => ({ // 仓库 - 追星者页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -14737,9 +14932,9 @@ I18N["zh-CN"]["repository/stargazers"] = { // 仓库 - 追星者页面
         ...I18N["zh-CN"]["repository-public"]["regexp"],
         // [/Joined/,"加入于"], // 追星者，关注者页面
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/new"] = { // 仓库 - 新建/编辑/上传/删除文件页面
+defineI18nPage(I18N["zh-CN"], "repository/new", () => ({ // 仓库 - 新建/编辑/上传/删除文件页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -15047,12 +15242,12 @@ I18N["zh-CN"]["repository/new"] = { // 仓库 - 新建/编辑/上传/删除文�
             [/Editing (.+) at (.+) · (.+)/, "编辑文件 $1 在分支 $2 · $3"],
         ],
     },
-};
-I18N["zh-CN"]["repository/edit"] = I18N["zh-CN"]["repository/new"];
-I18N["zh-CN"]["repository/delete"] = I18N["zh-CN"]["repository/new"];
-I18N["zh-CN"]["repository/upload"] = I18N["zh-CN"]["repository/new"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/edit", "repository/new");
+defineI18nAlias(I18N["zh-CN"], "repository/delete", "repository/new");
+defineI18nAlias(I18N["zh-CN"], "repository/upload", "repository/new");
 
-I18N["zh-CN"]["repository/find"] = { //  仓库 - 查找文件页面
+defineI18nPage(I18N["zh-CN"], "repository/find", () => ({ //  仓库 - 查找文件页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -15069,9 +15264,9 @@ I18N["zh-CN"]["repository/find"] = { //  仓库 - 查找文件页面
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["repository-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/models"] = { // 仓库 - 模型
+defineI18nPage(I18N["zh-CN"], "repository/models", () => ({ // 仓库 - 模型
     "static": {
         ...I18N["zh-CN"]["repository-public"]["static"],
         "Public Preview": "公共预览",
@@ -15131,9 +15326,9 @@ I18N["zh-CN"]["repository/models"] = { // 仓库 - 模型
             [/Prompts/, "提示词"],
         ],
     },
-}
+}));
 
-I18N["zh-CN"]["repository/wiki"] = { // 仓库 - wiki 页面
+defineI18nPage(I18N["zh-CN"], "repository/wiki", () => ({ // 仓库 - wiki 页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -15312,9 +15507,9 @@ I18N["zh-CN"]["repository/wiki"] = { // 仓库 - wiki 页面
         [/(\d+) additions?/, "$1 处增加"],
         [/(\d+) deletions?/, "$1 处删除"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/branches"] = { // 仓库 - 分支页面
+defineI18nPage(I18N["zh-CN"], "repository/branches", () => ({ // 仓库 - 分支页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -15468,9 +15663,9 @@ I18N["zh-CN"]["repository/branches"] = { // 仓库 - 分支页面
             [/Branches/, "分支"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/activity"] = { // 仓库 - 活动页面
+defineI18nPage(I18N["zh-CN"], "repository/activity", () => ({ // 仓库 - 活动页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -15538,9 +15733,9 @@ I18N["zh-CN"]["repository/activity"] = { // 仓库 - 活动页面
         [/pushed (\d+) commits? to/, "推送 $1 个提交到"],
         [/pushed (\d+) commits?/, "推送 $1 个提交"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/releases"] = { // 仓库 - 发行版页面
+defineI18nPage(I18N["zh-CN"], "repository/releases", () => ({ // 仓库 - 发行版页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -15841,10 +16036,10 @@ I18N["zh-CN"]["repository/releases"] = { // 仓库 - 发行版页面
             [/New release/, "新建发行版"],
         ],
     },
-};
-I18N["zh-CN"]["repository/tags"] = I18N["zh-CN"]["repository/releases"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/tags", "repository/releases");
 
-I18N["zh-CN"]["repository/packages"] = { // 仓库 - 软件包页面
+defineI18nPage(I18N["zh-CN"], "repository/packages", () => ({ // 仓库 - 软件包页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -15967,9 +16162,9 @@ I18N["zh-CN"]["repository/packages"] = { // 仓库 - 软件包页面
         // 更改仓库角色对话框
         [/Change (\d+) Roles?/, "更改 $1 个角色"],
     ],
-}
+}));
 
-I18N["zh-CN"]["repository/pkgs"] = { // 仓库 - 软件包
+defineI18nPage(I18N["zh-CN"], "repository/pkgs", () => ({ // 仓库 - 软件包
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository/packages"]["static"],
@@ -16058,8 +16253,8 @@ I18N["zh-CN"]["repository/pkgs"] = { // 仓库 - 软件包
         [/(\d+) deleted/, "$1 个已删除"],
         [/(\d+) contributors?/, "$1 位贡献者"],
     ],
-};
-I18N["zh-CN"]["packages"] = { // 软件包 - 未链接仓库的软件包
+}));
+defineI18nPage(I18N["zh-CN"], "packages", () => ({ // 软件包 - 未链接仓库的软件包
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository/pkgs"]["static"],
 
@@ -16073,9 +16268,9 @@ I18N["zh-CN"]["packages"] = { // 软件包 - 未链接仓库的软件包
     "regexp": [  // 正则翻译
         ...I18N["zh-CN"]["repository/pkgs"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/security"] = { // 仓库 - 安全页面
+defineI18nPage(I18N["zh-CN"], "repository/security", () => ({ // 仓库 - 安全页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -16191,6 +16386,10 @@ I18N["zh-CN"]["repository/security"] = { // 仓库 - 安全页面
             // 他人库
             "View information about security vulnerabilities from this repository's maintainers.": "查看仓库维护者提供的安全漏洞信息。",
 
+        // 恶意软件警报 /<user-name>/<repo-name>/security/malware
+            "Malware alerts are disabled.": "恶意软件警报已禁用。",
+            "To receive Malware alerts, you must first enable Malware alerts in": "要接收恶意软件警报，请先启用此功能，入口位于",
+
         // Dependabot 警报 /<user-name>/<repo-name>/security/dependabot
             "Dependabot alerts": "Dependabot 警报",
             "Dependency files checked": "检查依赖文件",
@@ -16206,6 +16405,11 @@ I18N["zh-CN"]["repository/security"] = { // 仓库 - 安全页面
                 "Learn more about auto-triage": "了解更多关于自动分类的信息",
 
             "opened": "打开于",
+
+            "No open alerts": "暂无未关闭的警报",
+            "There are no open Dependabot alerts for this repository.": "此仓库没有未关闭的 Dependabot 警报。",
+            "No closed alerts": "暂无已关闭的警报",
+            "There are no closed Dependabot alerts for this repository.": "此仓库没有已关闭的 Dependabot 警报。",
 
             "Dependabot alerts are disabled.": "Dependabot 警报已禁用。",
             "To receive Dependabot alerts, you must first enable Dependabot alerts in": "要接收 Dependabot 警报，必须首先启用 Dependabot 警报",
@@ -16743,9 +16947,9 @@ I18N["zh-CN"]["repository/security"] = { // 仓库 - 安全页面
             [/Code scanning tool status/, "代码扫描工具状态"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/contribute"] = { // 仓库 - 贡献页面
+defineI18nPage(I18N["zh-CN"], "repository/contribute", () => ({ // 仓库 - 贡献页面
     "static": { // 静态翻译
 
         // 贡献页面 /<user-name>/<repo-name>/contribute
@@ -16765,9 +16969,9 @@ I18N["zh-CN"]["repository/contribute"] = { // 仓库 - 贡献页面
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/subscription"] = { // 仓库 - 通知状态页面
+defineI18nPage(I18N["zh-CN"], "repository/subscription", () => ({ // 仓库 - 通知状态页面
     "static": { // 静态翻译
 
         // 仓库通知状态管理 /<user-name>/<repo-name>/subscription
@@ -16786,9 +16990,9 @@ I18N["zh-CN"]["repository/subscription"] = { // 仓库 - 通知状态页面
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/invitations"] = { // 仓库 - 接受邀请页面
+defineI18nPage(I18N["zh-CN"], "repository/invitations", () => ({ // 仓库 - 接受邀请页面
     "static": { // 静态翻译
 
         // 接受邀请 /<user-name>/<repo-name>/invitations
@@ -16811,9 +17015,9 @@ I18N["zh-CN"]["repository/invitations"] = { // 仓库 - 接受邀请页面
         [/of ([^ ]+) will be able to see:/, "$1 将能够看到："], // 邀请页
         [/Block ([^ ]+)/, "拉黑 $1"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/tasks"] = {
+defineI18nPage(I18N["zh-CN"], "repository/tasks", () => ({
     "static": {
         "You": "您",
         "created the session": "创建此任务",
@@ -16841,12 +17045,12 @@ I18N["zh-CN"]["repository/tasks"] = {
         [/View (\d+) files?/, "查看 $1 个文件"],
         [/Edit (\d+) files?/, "编辑 $1 个文件"],
     ],
-};
+}));
 
 
 // 洞察 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 
-I18N["zh-CN"]["repository-insights-menu"] = { // 仓库 -> 洞察 - 公共部分
+defineI18nPage(I18N["zh-CN"], "repository-insights-menu", () => ({ // 仓库 -> 洞察 - 公共部分
     "static": { // 静态翻译
         // 公共部分
             // 左侧菜单
@@ -16881,9 +17085,9 @@ I18N["zh-CN"]["repository-insights-menu"] = { // 仓库 -> 洞察 - 公共部分
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/pulse"] = { // 仓库 -> 洞察 - 统计
+defineI18nPage(I18N["zh-CN"], "repository/pulse", () => ({ // 仓库 -> 洞察 - 统计
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17010,9 +17214,9 @@ I18N["zh-CN"]["repository/pulse"] = { // 仓库 -> 洞察 - 统计
             [/Pulse/, "洞察"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/graphs/contributors"] = { // 仓库 -> 洞察 - 贡献者
+defineI18nPage(I18N["zh-CN"], "repository/graphs/contributors", () => ({ // 仓库 -> 洞察 - 贡献者
     "static": { // 静态翻译
 
         // 贡献者 /<user-name>/<repo-name>/graphs/contributors
@@ -17122,9 +17326,9 @@ I18N["zh-CN"]["repository/graphs/contributors"] = { // 仓库 -> 洞察 - 贡献
             [/Contributors to (.+)/, "$1 的贡献者"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/graphs/community"] = { // 仓库 -> 洞察 - 社区
+defineI18nPage(I18N["zh-CN"], "repository/graphs/community", () => ({ // 仓库 -> 洞察 - 社区
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17171,9 +17375,9 @@ I18N["zh-CN"]["repository/graphs/community"] = { // 仓库 -> 洞察 - 社区
         [/(\d+) discussions? created/, "$1 个讨论创建"],
         [/(\d+) contributors?/, "$1 贡献者"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/community"] = { // 仓库 -> 洞察 - 社区准则
+defineI18nPage(I18N["zh-CN"], "repository/community", () => ({ // 仓库 -> 洞察 - 社区准则
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17202,6 +17406,11 @@ I18N["zh-CN"]["repository/community"] = { // 仓库 -> 洞察 - 社区准则
             "Repository admins accept content reports": "仓库管理员接受内容报告", // 组织仓库?
             "What is": "什么是",
             "the community profile": "社区简介",
+
+            "Additional community file": "其他社区文件",
+                "Describe your project's accessibility commitment, supported environments, known limitations, and how people can report barriers.": "说明项目在无障碍方面的承诺、支持的环境、已知限制，以及如何反馈遇到的无障碍问题。",
+                "Writing an accessibility statement": "编写无障碍声明",
+                "View an ACCESSIBILITY.md example": "查看 ACCESSIBILITY.md 示例",
 
         // 添加许可证 /<user-name>/<repo-name>/community/license/new?branch=main
             "Add a license to your project": "为您的项目添加许可证",
@@ -17272,9 +17481,9 @@ I18N["zh-CN"]["repository/community"] = { // 仓库 -> 洞察 - 社区准则
             "Community Standards": "社区准则",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/graphs/traffic"] = { // 仓库 -> 洞察 - 流量
+defineI18nPage(I18N["zh-CN"], "repository/graphs/traffic", () => ({ // 仓库 -> 洞察 - 流量
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17347,9 +17556,9 @@ I18N["zh-CN"]["repository/graphs/traffic"] = { // 仓库 -> 洞察 - 流量
         [/(\d+) Views?/, "$1 次访问"],
         [/(\d+) Unique visitors?/, "$1 位唯一访客"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/graphs/commit-activity"] = { // 仓库 -> 洞察 - 提交
+defineI18nPage(I18N["zh-CN"], "repository/graphs/commit-activity", () => ({ // 仓库 -> 洞察 - 提交
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17414,9 +17623,9 @@ I18N["zh-CN"]["repository/graphs/commit-activity"] = { // 仓库 -> 洞察 - 提
             [/Commits/, "提交"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/graphs/code-frequency"] = { // 仓库 -> 洞察 - 代码频率
+defineI18nPage(I18N["zh-CN"], "repository/graphs/code-frequency", () => ({ // 仓库 -> 洞察 - 代码频率
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17494,9 +17703,9 @@ I18N["zh-CN"]["repository/graphs/code-frequency"] = { // 仓库 -> 洞察 - 代�
             [/Code frequency/, "代码频率"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/network/dependencies"] = { // 仓库 -> 洞察 - 依赖项关系图 - 依赖项
+defineI18nPage(I18N["zh-CN"], "repository/network/dependencies", () => ({ // 仓库 -> 洞察 - 依赖项关系图 - 依赖项
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17594,9 +17803,9 @@ I18N["zh-CN"]["repository/network/dependencies"] = { // 仓库 -> 洞察 - 依�
             [/Dependencies/, "依赖项"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/network/dependents"] = { // 仓库 -> 洞察 - 依赖项关系图 - 依赖者
+defineI18nPage(I18N["zh-CN"], "repository/network/dependents", () => ({ // 仓库 -> 洞察 - 依赖项关系图 - 依赖者
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17630,9 +17839,9 @@ I18N["zh-CN"]["repository/network/dependents"] = { // 仓库 -> 洞察 - 依赖�
             [/Network Dependents/, "网络依赖者"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/network/updates"] = { // 仓库 -> 洞察 - 依赖项关系图 - Dependabot
+defineI18nPage(I18N["zh-CN"], "repository/network/updates", () => ({ // 仓库 -> 洞察 - 依赖项关系图 - Dependabot
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17666,9 +17875,9 @@ I18N["zh-CN"]["repository/network/updates"] = { // 仓库 -> 洞察 - 依赖项�
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["repository-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/network"] = { // 仓库 -> 洞察 - 网络图
+defineI18nPage(I18N["zh-CN"], "repository/network", () => ({ // 仓库 -> 洞察 - 网络图
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17706,9 +17915,9 @@ I18N["zh-CN"]["repository/network"] = { // 仓库 -> 洞察 - 网络图
             [/Network Graph/, "网络图"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/network/members"] = { // 仓库 -> 洞察 - 复刻
+defineI18nPage(I18N["zh-CN"], "repository/network/members", () => ({ // 仓库 -> 洞察 - 复刻
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17728,9 +17937,9 @@ I18N["zh-CN"]["repository/network/members"] = { // 仓库 -> 洞察 - 复刻
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["repository-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/forks"] = { // 仓库 -> 洞察 - 复刻
+defineI18nPage(I18N["zh-CN"], "repository/forks", () => ({ // 仓库 -> 洞察 - 复刻
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -17796,11 +18005,11 @@ I18N["zh-CN"]["repository/forks"] = { // 仓库 -> 洞察 - 复刻
             [/Forks/, "复刻"],
         ],
     },
-};
+}));
 
 // 洞察 <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
-I18N["zh-CN"]["repository-settings-menu"] = { // 仓库设置公共部分
+defineI18nPage(I18N["zh-CN"], "repository-settings-menu", () => ({ // 仓库设置公共部分
     "static": { // 静态翻译
         // >>>>>>>>>>>>>>>>>>   仓库设置 公共部分  <<<<<<<<<<<<<<<<<<<
             // 顶部提醒栏
@@ -17860,9 +18069,9 @@ I18N["zh-CN"]["repository-settings-menu"] = { // 仓库设置公共部分
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/settings"] = { // 仓库设置 - 通常 /<user-name>/<repo-name>/settings
+defineI18nPage(I18N["zh-CN"], "repository/settings", () => ({ // 仓库设置 - 通常 /<user-name>/<repo-name>/settings
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -17958,15 +18167,15 @@ I18N["zh-CN"]["repository/settings"] = { // 仓库设置 - 通常 /<user-name>/<
                 "Remove image": "删除图片",
 
             "Features": "功能",
-            // "Wikis": "",
-                "Wikis host documentation for your repository.": "Wikis 为您的仓库托管文档。",
+            "Wikis": "Wiki",
+                "Wikis host documentation for your repository.": "使用 Wiki 托管仓库文档。",
                 "Restrict editing to collaborators only": "仅限协作者进行编辑",
                 "Restrict editing to users in teams with push access only": "仅限具有推送访问权限的团队中的成员进行编辑", //组织仓库
-                    "Public wikis will still be readable by everyone.": "公共 Wikis 仍然可供所有人阅读。",
+                    "Public wikis will still be readable by everyone.": "所有人仍可阅读公开的 Wiki。",
 
             // 私人库 启用 Wiki 提醒
                 "Upgrade or make this repository public to enable Wikis": "升级或公开此仓库，以启用 Wiki",
-                "GitHub Wikis is a simple way to let others contribute content. Any GitHub user can create and edit pages to use for documentation, examples, support, or anything you wish.": "GitHub Wikis 是一种让他人贡献内容的简单方法。任何 GitHub 用户都可以创建和编辑页面，用于文档、示例、支持或任何您想要的东西。",
+                "GitHub Wikis is a simple way to let others contribute content. Any GitHub user can create and edit pages to use for documentation, examples, support, or anything you wish.": "GitHub Wiki 便于他人贡献内容。任何 GitHub 用户都可以创建和编辑页面，用于文档、示例、支持或其他用途。",
                 // "Upgrade": "升级",
                     "Learn more about wikis": "了解更多关于 Wiki 的信息",
 
@@ -18245,9 +18454,9 @@ I18N["zh-CN"]["repository/settings"] = { // 仓库设置 - 通常 /<user-name>/<
             "General": "常规",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/access"] = { // 仓库设置 - 协作者/(组织仓库 协作者和团队) /<user-name>/<repo-name>/settings/access
+defineI18nPage(I18N["zh-CN"], "repository/settings/access", () => ({ // 仓库设置 - 协作者/(组织仓库 协作者和团队) /<user-name>/<repo-name>/settings/access
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -18286,11 +18495,11 @@ I18N["zh-CN"]["repository/settings/access"] = { // 仓库设置 - 协作者/(组
             "Manage access": "访问管理",
             "You haven't invited any collaborators yet": "您尚未邀请任何协作者",
             // "invite a collaborator": "邀请协作者",
-            "Add people": "添加他人",
+            "Add people": "添加协作者",
                 // 邀请对话框
                     "Add people to": "添加成员到",
-                    "Search by username, full name, or email": "搜索用户名、全名、或电子邮箱",
-                    "Find people": "查找",
+                    "Search by username, full name, or email": "按用户名、全名或电子邮箱搜索",
+                    "Find people": "查找用户",
                     "Invite collaborator": "邀请协作者",
                     "Add to repository": "添加到仓库",
                     // 顶部提醒
@@ -18355,7 +18564,7 @@ I18N["zh-CN"]["repository/settings/access"] = { // 仓库设置 - 协作者/(组
         [/([^ ]+) • Invite collaborator/, "$1 • 邀请协作者"],
         [/(\d+) users?/, "$1 个用户"],
         [/(\d+) teams?/, "$1 个团队"],
-        [/Add people to ([^ ]+)/, "添加人员到 $1"],
+        [/^Add people to (.+)$/, "向 $1 添加协作者"],
         [/([^ ]+) has been added as a collaborator on the repository./, "已将 $1 添加为仓库协作者。"],
         [/Cancel ([^ ]+)'s invitation/, "取消邀请 $1"],
         [/([^ ]+) is no longer invited to this repository./, "$1 不再受邀访问该仓库。"],
@@ -18368,9 +18577,9 @@ I18N["zh-CN"]["repository/settings/access"] = { // 仓库设置 - 协作者/(组
             "Manage access": "访问管理",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/interaction_limits"] = { // 仓库设置 - 互动限制 /<user-name>/<repo-name>/settings/interaction_limits
+defineI18nPage(I18N["zh-CN"], "repository/settings/interaction_limits", () => ({ // 仓库设置 - 互动限制 /<user-name>/<repo-name>/settings/interaction_limits
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -18381,6 +18590,7 @@ I18N["zh-CN"]["repository/settings/interaction_limits"] = { // 仓库设置 - �
             "Temporary interaction restrictions": "临时互动限制",
             "Pull request limits": "拉取请求限制",
                 "Restrict how many pull requests users without write access can have open at one time and add specific users to a bypass list. These settings stay in effect until you change them.": "限制无写入权限的用户同时打开的拉取请求数量，并将指定用户添加到绕过列表。这些设置将一直生效，直到您更改它们。",
+                "Restrict how many pull requests users without write access can have open at one time and add specific users to an exemption list. These settings stay in effect until you change them.": "限制无写入权限的用户同时打开的拉取请求数量，并将指定用户加入豁免列表。此设置在更改前持续生效。",
                 "Currently, users without write access can open an unlimited number of pull requests.": "目前，无写入权限的用户可以打开的拉取请求数量不受限制。",
                 "Limit open pull requests from users without write access": "限制无写入权限用户打开的拉取请求数量",
             "Temporarily restrict which external users can interact with your repository (comment, open issues, or create pull requests) for a configurable period of time.": "在配置的时间段内，可临时限制哪些外部用户与您的仓库互动（评论、打开议题或创建拉取请求）。",
@@ -18430,11 +18640,12 @@ I18N["zh-CN"]["repository/settings/interaction_limits"] = { // 仓库设置 - �
     "title": {
         "static": {
             "Temporary interaction limits": "临时互动限制",
+            "Interaction limits": "互动限制",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/code_review_limits"] = { // 仓库设置 - 代码审查限制 /<user-name>/<repo-name>/settings/code_review_limits
+defineI18nPage(I18N["zh-CN"], "repository/settings/code_review_limits", () => ({ // 仓库设置 - 代码审查限制 /<user-name>/<repo-name>/settings/code_review_limits
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -18457,9 +18668,9 @@ I18N["zh-CN"]["repository/settings/code_review_limits"] = { // 仓库设置 - �
             "Code review limits": "代码审查限制",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/branches"] = { // 仓库设置 - 分支 /<user-name>/<repo-name>/settings/branches
+defineI18nPage(I18N["zh-CN"], "repository/settings/branches", () => ({ // 仓库设置 - 分支 /<user-name>/<repo-name>/settings/branches
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -18517,9 +18728,9 @@ I18N["zh-CN"]["repository/settings/branches"] = { // 仓库设置 - 分支 /<use
             [/Settings · Branches/, "设置 · 分支"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/branch_protection_rules"] = { // 仓库设置 - 分支/分支保护 /<user-name>/<repo-name>/settings/branch_protection_rules
+defineI18nPage(I18N["zh-CN"], "repository/settings/branch_protection_rules", () => ({ // 仓库设置 - 分支/分支保护 /<user-name>/<repo-name>/settings/branch_protection_rules
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -18565,6 +18776,8 @@ I18N["zh-CN"]["repository/settings/branch_protection_rules"] = { // 仓库设置
                     "Require approval of the most recent reviewable push": "要求批准最新的可审查推送",
                         "Whether the most recent reviewable push must be approved by someone other than the person who pushed it.": "最新的可审核推送是否必须得到推送者以外的其他人批准。",
                 "Require status checks to pass before merging": "要求在合并前通过状态检查",
+                    "No required checks": "尚未设置必需的检查",
+                    "No checks have been added": "未添加任何检查",
                     "Choose which": "选择那些",
                     "status checks": "状态检查",
                     "must pass before branches can be merged into a branch that matches this rule. When enabled, commits must first be pushed to another branch, then merged or pushed directly to a branch that matches this rule after status checks have passed.": "必须通过，才能将分支合并到符合此规则的分支。启用后，提交的内容必须先推送到另一个分支，然后在状态检查通过后再合并或直接推送到符合此规则的分支。",
@@ -18659,9 +18872,9 @@ I18N["zh-CN"]["repository/settings/branch_protection_rules"] = { // 仓库设置
             [/Settings · Branches · New branch protection rule/, "设置 · 分支 · 新建分支保护规则"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/tag_protection"] = { // 仓库设置 - 标签 /<user-name>/<repo-name>/settings/tag_protection
+defineI18nPage(I18N["zh-CN"], "repository/settings/tag_protection", () => ({ // 仓库设置 - 标签 /<user-name>/<repo-name>/settings/tag_protection
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -18726,9 +18939,9 @@ I18N["zh-CN"]["repository/settings/tag_protection"] = { // 仓库设置 - 标签
             [/Settings · Tags/, "设置 · 标签"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/rules"] = { // 仓库设置 - 规则 - 规则集 /<user-name>/<repo-name>/settings/rules
+defineI18nPage(I18N["zh-CN"], "repository/settings/rules", () => ({ // 仓库设置 - 规则 - 规则集 /<user-name>/<repo-name>/settings/rules
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -18800,6 +19013,11 @@ I18N["zh-CN"]["repository/settings/rules"] = { // 仓库设置 - 规则 - 规则
                     "This ruleset will not be enforced": "规则将不被执行",
 
             "Bypass list": "旁路列表",
+                "Exempt roles, teams, agents, apps, and users from this ruleset by adding them to the bypass list.": "将角色、团队、智能体、应用和用户加入旁路列表，以免受此规则集约束。",
+                "Actors": "参与者",
+                "Roles": "角色",
+                "Apps": "应用",
+                "Others": "其他",
                 "Exempt roles, teams, and apps from this ruleset by adding them to the bypass list.": "通过将角色、团队和应用程序添加到旁路列表，使其免受此规则集的约束。",
                 "Exempt roles, teams, or apps from this ruleset by adding them to the bypass list.": "通过将角色、团队或应用程序添加到旁路列表，使其免受此规则集的约束。",
                 "Exempt roles or teams from this ruleset by adding them to the bypass list": "通过将角色或团队添加到旁路列表，使其免受此规则集的约束", // 组织设置
@@ -18836,6 +19054,8 @@ I18N["zh-CN"]["repository/settings/rules"] = { // 仓库设置 - 规则 - 规则
                 "Bypass list is empty": "旁路列表为空",
 
             "Target branches": "目标分支",
+            "Target tags": "目标标签",
+                "Which tags should be matched?": "应匹配哪些标签？",
                 "Which branches should be matched?": "哪些分支应匹配？",
                 "Which branches do you want to make a ruleset for?": "您想为哪些分支制定规则集？",
                 "Which tags do you want to make a ruleset for?": "您想为哪些标签制定规则集？", // 标签
@@ -18931,6 +19151,13 @@ I18N["zh-CN"]["repository/settings/rules"] = { // 仓库设置 - 规则 - 规则
 
             // 规则
             "Branch rules": "分支规则",
+            "Tag rules": "标签规则",
+                "Restrict code coverage": "限制代码覆盖率",
+                    "Enforce minimum line coverage thresholds on pull requests. This rule evaluates uploaded coverage data but does not wait for coverage uploads. To ensure coverage is evaluated before merging, make each status check associated with a coverage upload a required status check.": "对拉取请求强制执行最低行覆盖率阈值。此规则会评估已上传的覆盖率数据，评估过程不会等待数据上传。为确保在合并前完成评估，请将各项与覆盖率上传关联的状态检查设为必需。",
+                    "Minimum line coverage percentage": "最低行覆盖率",
+                    "The absolute minimum line coverage percentage required. Pull requests with line coverage below this threshold will be blocked.": "要求达到的最低行覆盖率。行覆盖率低于此阈值的拉取请求将被阻止。",
+                    "Maximum line coverage drop": "行覆盖率最大降幅",
+                    "The maximum percentage points that line coverage may drop relative to the default branch. Pull requests that reduce line coverage by more than this amount will be blocked.": "相较于默认分支，行覆盖率最多可下降的百分点。降幅超过此值的拉取请求将被阻止。",
             "rules": "规则",
                 "Which rules should be applied to the targets that you have selected?": "哪些规则应适用于您选择的目标？",
                 "Which rules should be applied?": "应适用哪些规则？",
@@ -19018,7 +19245,7 @@ I18N["zh-CN"]["repository/settings/rules"] = { // 仓库设置 - 规则 - 规则
                                     "Allow repositories and branches to be created if a check would otherwise prohibit it.": "允许创建仓库和分支，否则检查将禁止创建。",
                                 // "Enter the name of a status check": "输入状态检查的名称",
                                     // [/Add '(.*)'/, "添加 $1"],
-                                "No required checks": "无需进行必要的检查",
+                                "No required checks": "尚未设置必需的检查",
                                     "Add checks": "添加检查",
                                         "Add Checks": "添加检查",
                                             "Search for checks": "搜索检查",
@@ -19056,6 +19283,7 @@ I18N["zh-CN"]["repository/settings/rules"] = { // 仓库设置 - 规则 - 规则
 
                     "Automatically request Copilot code review": "自动请求 Copilot 代码审查",
                         "Request Copilot code review for new pull requests automatically if the author has access to Copilot code review and their premium requests quota has not reached the limit.": "如果作者有权访问 Copilot 代码审查并且其高级请求配额尚未达到限制，则自动请求 Copilot 对新的拉取请求进行代码审查。",
+                        "Request Copilot code review for new pull requests automatically if the author has access to Copilot code review and AI credits.": "如果作者有权使用 Copilot 代码审查且有可用的 AI 额度，则自动请求 Copilot 审查新建的拉取请求。",
                         "Review new pushes": "审查新的推送",
                         "Copilot automatically reviews each new push to the pull request.": "Copilot 自动审查拉取请求的每条新推送。",
                         "Review draft pull requests": "审查拉取请求草案", // #195 (https://github.com/maboloshi/github-chinese/issues/195#issue-2375583925)
@@ -19218,11 +19446,115 @@ I18N["zh-CN"]["repository/settings/rules"] = { // 仓库设置 - 规则 - 规则
             [/Settings · Rulesets?/, "设置 · 规则集"],
         ],
     },
-};
-I18N["zh-CN"]["orgs/settings/rules"] = I18N["zh-CN"]["repository/settings/rules"];
-I18N["zh-CN"]["repository/rules"] = I18N["zh-CN"]["repository/settings/rules"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/rules", "repository/settings/rules");
+defineI18nAlias(I18N["zh-CN"], "repository/rules", "repository/settings/rules");
 
-I18N["zh-CN"]["repository/settings/actions"] = { // 仓库设置 - 操作 /<user-name>/<repo-name>/settings/actions
+defineI18nPage(I18N["zh-CN"], "orgs-settings-insights", () => ({ // 组织设置 - 规则洞察公共部分
+    "static": { // 静态翻译
+        "Repository ruleset insights": "仓库规则集洞察",
+        "Actions ruleset insights": "Actions 规则集洞察",
+        "Actions rules insights": "Actions 规则洞察",
+
+        "Rule insights couldn't be loaded": "无法加载规则洞察",
+        "Something went wrong while loading rule evaluations. Try reloading in a few moments.": "加载规则评估时出现问题。请稍后重新加载。",
+        "Rule insights search timed out": "规则洞察搜索超时",
+        "No rule evaluations matched your search": "没有与您的搜索匹配的规则评估",
+        "Try adjusting your filters or reducing the time range of your search": "请尝试调整筛选条件或缩短搜索的时间范围",
+        "Try expanding your search or creating a new ruleset in evaluate mode": "请尝试扩大搜索范围，或以评估模式创建新规则集",
+
+        "Filter rules insights": "筛选规则洞察",
+        "Rule status": "规则状态",
+        "All statuses": "所有状态",
+        "Pass": "通过",
+        "Fail": "失败",
+        "Bypass": "旁路",
+        "Bypassed": "已旁路",
+        "Time period": "时间段",
+        "Last hour": "过去 1 小时",
+        "Last 24 hours": "过去 24 小时",
+        "Last week": "过去一周",
+        "Last month": "过去一个月",
+        "Evaluate status": "评估状态",
+        "Active rules": "活动规则",
+        "Evaluate rules": "评估规则",
+        "All rules": "所有规则",
+        "Branch": "分支",
+        "Ruleset": "规则集",
+        "Commit SHA": "提交 SHA",
+        "Filter by commit SHA": "按提交 SHA 筛选",
+        "Specify the user": "指定用户",
+
+        "Activity on": "活动于",
+        "All rules passed": "所有规则均已通过",
+        "Some rules did not pass": "部分规则未通过",
+        "Some rules were bypassed": "部分规则已被旁路",
+        "No rulesets ran": "没有规则集运行",
+        "Other suites evaluated": "其他套件已评估",
+        "Evaluation timings": "评估耗时",
+        "View evaluation timings": "查看评估耗时",
+        "Hide evaluation timings": "隐藏评估耗时",
+        "Explain aggregate duration": "说明总耗时",
+        "Time budget": "时间预算",
+        "Low time budget": "时间预算不足",
+        "Total time for all runs of this rule type": "此规则类型所有运行的总时间",
+        "Rules had almost no time to run. The request used most of its time budget before rule evaluation started, so this is usually caused by upstream delays rather than by the rules themselves.": "规则几乎没有时间运行。请求在规则评估开始前已用掉大部分时间预算，这通常由上游延迟而非规则本身导致。",
+        "The ruleset that ran for this push has changed.": "本次推送运行的规则集已更改。",
+        "Outdated ruleset details": "规则集详情已过时",
+        "Push rules passed": "推送规则已通过",
+        "Push rules blocked this update, preventing other rulesets from applying.": "推送规则阻止了此更新，导致其他规则集无法应用。",
+        "Rules passed, but PR stack failed": "规则已通过，但 PR 栈失败",
+        "Other updates in this push were blocked impacting this change.": "此推送中的其他更新被阻止，影响了此更改。",
+        "This update failed because another PR in the stack failed to merge.": "此更新失败，因为栈中的另一个 PR 合并失败。",
+        "This update failed because the PR stack failed to merge.": "此更新失败，因为 PR 栈合并失败。",
+        "This update was fast-forwarded. A new merge queue commit was not created and status checks were not re-evaluated during the merge queue.": "此更新已快进。未创建新的合并队列提交，且合并队列期间未重新评估状态检查。",
+        "Pull requests blocked": "拉取请求被阻止",
+        "Would block": "会阻止",
+        "Did not run": "未运行",
+        "Enterprise accounts enable you to review commits against rulesets to track pass, fail, or bypass status for greater oversight and understanding.": "企业账户允许您根据规则集审查提交，以跟踪通过、失败或旁路状态，从而获得更强的监督和了解。",
+        "See how rulesets are affecting this": "查看规则集如何影响此",
+    },
+    "regexp": [ // 正则翻译
+        [/^Activity on (.+)$/, "活动于 $1"],
+    ],
+    "title": {
+        "static": {
+            "Rule insights": "规则洞察",
+            "Repository ruleset insights": "仓库规则集洞察",
+            "Actions ruleset insights": "Actions 规则集洞察",
+            "Actions rules insights": "Actions 规则洞察",
+        },
+        "regexp": [
+            [/^Repository ruleset insights\b/, "仓库规则集洞察"],
+            [/^Actions ruleset insights\b/, "Actions 规则集洞察"],
+            [/^Actions rules insights\b/, "Actions 规则洞察"],
+            [/^Rule insights\b/, "规则洞察"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/rules/insights", () => ({ // 组织设置 - 规则 - 规则洞察
+    "static": { // 静态翻译
+        ...I18N["zh-CN"]["orgs/settings/rules"]["static"],
+        ...I18N["zh-CN"]["orgs-settings-insights"]["static"],
+    },
+    "regexp": [ // 正则翻译
+        ...I18N["zh-CN"]["orgs/settings/rules"]["regexp"],
+        ...I18N["zh-CN"]["orgs-settings-insights"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            ...(I18N["zh-CN"]["orgs/settings/rules"]["title"]["static"] || {}),
+            ...I18N["zh-CN"]["orgs-settings-insights"]["title"]["static"],
+        },
+        "regexp": [
+            ...I18N["zh-CN"]["orgs-settings-insights"]["title"]["regexp"],
+            ...I18N["zh-CN"]["orgs/settings/rules"]["title"]["regexp"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/actions", () => ({ // 仓库设置 - 操作 /<user-name>/<repo-name>/settings/actions
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -19412,15 +19744,92 @@ I18N["zh-CN"]["repository/settings/actions"] = { // 仓库设置 - 操作 /<user
         ...I18N["zh-CN"]["repository-public"]["regexp"],
     ],
     "title": {
+        "static": {
+            "OIDC Configuration": "OIDC 配置",
+        },
         "regexp": [
             [/Actions settings/, "Actions 设置"],
             [/Runners/, "运行器"],
             [/Add new self-hosted runner/, "添加自托管运行器"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/models/access-policy"] = { // 仓库设置 - 模型 /<user-name>/<repo-name>/settings/models/access-policy
+defineI18nPage(I18N["zh-CN"], "repository/settings/actions/rules", () => ({ // 仓库设置 - Actions 策略
+    "static": {
+        ...I18N["zh-CN"]["repository/settings/actions"]["static"],
+        "New actions policy": "新建 Actions 策略",
+        "Protect your most important actions workflows": "保护最重要的 Actions 工作流",
+        "define whether actions can run in specific contexts.": "定义 Actions 能否在特定情境下运行。",
+        "Policy": "策略",
+        "Enforcement status": "执行状态",
+        "Target workflows": "目标工作流",
+        "Which workflows should be matched?": "应匹配哪些工作流？",
+        "Workflow targeting criteria": "工作流匹配条件",
+        "Add target": "添加目标",
+        "Include:": "包含：",
+        "All workflows": "所有工作流",
+        "Target by inclusion or exclusion pattern": "按包含或排除模式选择目标",
+        "Include by pattern": "按模式包含",
+        "Exclude by pattern": "按模式排除",
+        "Workflows that match the matching pattern will be targeted by this policy.": "与此模式匹配的工作流将受到此策略约束。",
+        "Workflows that do not match the matching pattern will be targeted by this policy.": "与此模式不匹配的工作流将受到此策略约束。",
+        "Workflow path pattern": "工作流路径模式",
+        "Example patterns: \"": "模式示例：\"",
+        "Learn more about fnmatch": "深入了解 fnmatch",
+        "Add Inclusion pattern": "添加包含模式",
+        "Add Exclusion pattern": "添加排除模式",
+        "Which policies should be applied?": "应应用哪些策略？",
+        "Workflow execution protections": "工作流执行防护",
+        "GitHub features such as Dependabot, code scanning, Codespaces prebuilds, and Pages are exempt from these protections.": "Dependabot、代码扫描、代码空间预构建和 GitHub Pages 等 GitHub 功能不受这些防护规则限制。",
+        "Restrict actors": "限制触发者",
+        "Choose specific actors that are authorized to trigger Actions workflows.": "选择允许触发 Actions 工作流的触发者。",
+        "Allowed actors": "允许的触发者",
+        "All": "全部",
+        "Roles": "角色",
+        "Automations": "自动化",
+        "Add actors": "添加触发者",
+        "Select actors": "选择触发者",
+        "No actors have been added.": "尚未添加触发者。",
+        "Restrict events": "限制事件",
+        "Choose specific GitHub events that will trigger Actions workflows.": "选择可触发 Actions 工作流的 GitHub 事件。",
+        "Allowed events": "允许的事件",
+        "Deselect all": "取消全选",
+        "Add values": "添加值",
+        "Require lockfile": "要求使用锁定文件",
+        "Require workflows to use a lockfile.": "要求工作流使用锁定文件。",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["repository/settings/actions"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · (?:Actions policies|Ruleset) · (.+)$/, "设置 · Actions 策略 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/actions/rules/insights", () => ({ // 仓库设置 - Actions 策略洞察
+    "static": {
+        ...I18N["zh-CN"]["repository/settings/actions"]["static"],
+        ...I18N["zh-CN"]["orgs-settings-insights"]["static"],
+        "Search or filter": "搜索或筛选",
+        "Workflow run": "工作流运行",
+        "triggered a pull_request_target workflow run": "触发了 pull_request_target 工作流运行",
+        "Evaluate": "评估",
+    },
+    "regexp": [
+        ...I18N["zh-CN"]["orgs-settings-insights"]["regexp"],
+        ...I18N["zh-CN"]["repository/settings/actions"]["regexp"],
+    ],
+    "title": {
+        "regexp": [
+            [/^Settings · Insights · (.+)$/, "设置 · Actions 策略洞察 · $1"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "repository/settings/models/access-policy", () => ({ // 仓库设置 - 模型 /<user-name>/<repo-name>/settings/models/access-policy
     "static": {
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -19438,9 +19847,9 @@ I18N["zh-CN"]["repository/settings/models/access-policy"] = { // 仓库设置 - 
             [/settings · GitHub Models access policy/, "设置 · GitHub 模型访问政策"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/hooks"] = { // 仓库设置 - Web 钩子 /<user-name>/<repo-name>/settings/hooks
+defineI18nPage(I18N["zh-CN"], "repository/settings/hooks", () => ({ // 仓库设置 - Web 钩子 /<user-name>/<repo-name>/settings/hooks
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -19627,6 +20036,28 @@ I18N["zh-CN"]["repository/settings/hooks"] = { // 仓库设置 - Web 钩子 /<us
 
         // 管理 钩子 /<user-name>/<repo-name>/settings/hooks/<id>
             "Manage webhook": "管理 Web 钩子",
+            "/ Manage webhook": "/ 管理 Web 钩子",
+            "/ Add webhook": "/ 添加 Web 钩子",
+            "Deliveries": "交付记录",
+            "Related issues": "相关议题",
+                "Related issues - such as relates to - added or removed.": "添加或移除了议题关联，例如「相关」关系。",
+            "Secret scanning push protection bypass request was created, cancelled, completed, received a response, or a response was dismissed.": "机密扫描推送保护旁路请求被创建、取消或完成，收到回复，或回复被驳回。",
+            "Code Scanning alert updated. This event is triggered when the assignees or state of the alert changes. The state can be created, fixed in branch, or closed.": "代码扫描警报已更新。警报的受理人或状态更改时会触发此事件。状态可以是已创建、已在分支中修复或已关闭。",
+            "Dependabot alert assignees_changed, auto_dismissed, auto_reopened, created, dismissed, reopened, fixed, reintroduced, or withdrawn.": "Dependabot 警报的受理人变更，或警报被自动忽略、自动重新打开、创建、忽略、重新打开、修复、重新引入或撤回。",
+            "Dismissal requests for dependabot alerts": "Dependabot 警报忽略请求",
+                "Dependabot alert dismissal request was created, cancelled, or received a response (approved or rejected).": "Dependabot 警报忽略请求被创建、取消，或收到批准或拒绝的回复。",
+            "Dismissal requests for code scanning alerts": "代码扫描警报忽略请求",
+                "Code scanning alert dismissal request was created, or received a response (approved or rejected).": "代码扫描警报忽略请求被创建，或收到批准或拒绝的回复。",
+            "Dismissal requests for secret scanning alerts": "机密扫描警报忽略请求",
+                "Secret scanning alert dismissal request was created, cancelled, or received a response.": "机密扫描警报忽略请求被创建、取消或收到回复。",
+            "Issue dependencies": "议题依赖关系",
+                "Issue dependencies - such as blocked by or blocking - added or removed.": "添加或移除了议题依赖关系，例如「受阻于」或「阻塞」关系。",
+            "Issue opened, edited, deleted, transferred, pinned, unpinned, closed, reopened, assigned, unassigned, labeled, unlabeled, milestoned, demilestoned, locked, unlocked, typed, untyped, field_added, or field_removed.": "议题被打开、编辑、删除、转移、置顶、取消置顶、关闭、重新打开、锁定或解锁，或添加或移除了受理人、标签、里程碑、类型或字段。",
+            "Label created, edited, deleted, archived, or unarchived.": "标签被创建、编辑、删除、归档或取消归档。",
+            "Pull request assigned, auto merge disabled, auto merge enabled, closed, converted to draft, demilestoned, dequeued, edited, enqueued, labeled, locked, milestoned, opened, ready for review, reopened, review request removed, review requested, stacked, synchronized, unassigned, unlabeled, or unlocked.": "拉取请求被分配或取消分配，禁用或启用自动合并，关闭、转为草稿、编辑、打开、标记为可供审查、重新打开、加入拉取请求栈或同步，或添加或移除里程碑、标签和审查请求，加入或移出合并队列，以及锁定或解锁。",
+            "Secret scanning alert created, resolved, reopened, validated, publicly leaked, assigned, or unassigned.": "机密扫描警报被创建、解决、重新打开、验证、标记为公开泄露、分配或取消分配。",
+            "Sub issues": "子议题",
+                "Sub-issues added or removed, and parent issues added or removed.": "添加或移除了子议题或父议题。",
             "If you've lost or forgotten this secret, you can change it, but be aware that any integrations using this secret will need to be updated. —": "如果您丢失或忘记了此机密，则可以更改它，但请注意，使用此机密的任何集成都需要更新。 —",
             "Change Secret": "更改机密",
             "Update webhook": "更新 Web 钩子",
@@ -19658,13 +20089,14 @@ I18N["zh-CN"]["repository/settings/hooks"] = { // 仓库设置 - Web 钩子 /<us
             "Add webhook": "添加 Web 钩子",
         },
         "regexp": [
+            [/^Webhook · (.+)$/, "Web 钩子 · $1"],
             [/Webhooks · Settings/, "Web 钩子 · 设置"],
         ],
     },
-};
-I18N["zh-CN"]["orgs/settings/hooks"] = I18N["zh-CN"]["repository/settings/hooks"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/hooks", "repository/settings/hooks");
 
-I18N["zh-CN"]["repository/settings/copilot/code_review"] = {
+defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/code_review", () => ({
     "static": {
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -19682,6 +20114,18 @@ I18N["zh-CN"]["repository/settings/copilot/code_review"] = {
                 "Go to repository rules": "前往仓库规则",
 
         "General settings": "常规设置",
+        "Maximum review effort": "最高审查力度",
+        "Limits the review effort Copilot can use in this repository. Organization and enterprise limits still apply.": "限制 Copilot 在此仓库可使用的审查力度。组织和企业的限制仍然适用。",
+        "No limit": "无限制",
+        "Copilot can use any available review effort": "Copilot 可以使用任意可用的审查力度",
+        "Adaptive": "自适应",
+        "Copilot picks the effort for each pull request": "Copilot 为每个拉取请求选择审查力度",
+        "Search public repositories": "搜索公开仓库",
+        "Copilot can search public repositories that a pull request uses for context when it reviews pull requests in this repository.": "Copilot 审查此仓库的拉取请求时，可以搜索该拉取请求引用的公开仓库以获取上下文。",
+        "Secret Protection AI Scan": "机密保护 AI 扫描",
+        "Uses machine learning and known patterns to detect secrets when Copilot reviews pull requests.": "Copilot 审查拉取请求时，使用机器学习和已知模式检测机密。",
+        "Scans use": "扫描会消耗",
+        "Secret Protection AI credits": "机密保护 AI 额度",
             "Allow Copilot to use MCP tools when reviewing pull requests": "允许 Copilot 在审查拉取请求时使用 MCP 工具",
                 "Copilot code review uses the tools from your": "Copilot 代码审查会使用您的",
                 "during reviews.": "中的工具进行审查。",
@@ -19740,12 +20184,12 @@ I18N["zh-CN"]["repository/settings/copilot/code_review"] = {
     ],
     "title": {
         "regexp": [
-            [/Settings · Code review/, "设置 · 代码审查"],
+            [/^Settings · (?:Copilot )?Code review\b/i, "设置 · Copilot 代码审查"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/copilot/coding_agent"] = {
+defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/coding_agent", () => ({
     "static": {
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -19852,6 +20296,11 @@ I18N["zh-CN"]["repository/settings/copilot/coding_agent"] = {
                 "Check new dependencies against the GitHub Advisory Database for known vulnerabilities.": "根据 GitHub Advisory Database 检查新依赖项是否存在已知漏洞。",
 
         "Model Context Protocol (MCP)": "模型上下文协议（MCP）",
+            "Custom allowlist for Copilot in the cloud": "云端 Copilot 自定义白名单",
+            "Add items to the allowlist to enable Copilot in the cloud to access specific domains, IP addresses, or URLs.": "将条目加入白名单，以允许云端 Copilot 访问指定的域名、IP 地址或 URL。",
+            "Custom allowlist for Copilot code review": "Copilot 代码审查自定义白名单",
+            "Add items to the allowlist to enable Copilot code review to access specific domains, IP addresses, or URLs.": "将条目加入白名单，以允许 Copilot 代码审查访问指定的域名、IP 地址或 URL。",
+            "Rule to add": "要添加的规则",
             "Supported agents": "支持的智能体",
             "With MCP, you can extend the capabilities of Copilot in the cloud and Copilot code review by connecting them to other tools and services. The": "借助 MCP，您可以将云端 Copilot 和 Copilot 代码审查连接到其他工具和服务，从而扩展它们的能力。",
                 "This MCP configuration applies to Copilot in the cloud and Copilot code review. IDEs and Copilot CLI use their own MCP configuration.": "此 MCP 配置适用于云端 Copilot 和 Copilot 代码审查。IDE 和 Copilot CLI 使用各自的 MCP 配置。",
@@ -19894,19 +20343,23 @@ I18N["zh-CN"]["repository/settings/copilot/coding_agent"] = {
         "static": {
             "Copilot coding agent": "Copilot 编程智能体",
             "Copilot cloud agent": "Copilot 云端智能体",
+            "Copilot in the cloud": "云端 Copilot",
+            "Settings · GitHub Copilot · Internet access": "设置 · GitHub Copilot · 访问互联网",
+            "MCP servers": "MCP 服务器",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/copilot/internet_access"] = I18N["zh-CN"]["repository/settings/copilot/coding_agent"];
-I18N["zh-CN"]["repository/settings/copilot/mcp"] = I18N["zh-CN"]["repository/settings/copilot/coding_agent"];
+defineI18nAlias(I18N["zh-CN"], "repository/settings/copilot/internet_access", "repository/settings/copilot/coding_agent");
+defineI18nAlias(I18N["zh-CN"], "repository/settings/copilot/mcp", "repository/settings/copilot/coding_agent");
 
-I18N["zh-CN"]["repository/settings/copilot/dreaming"] = { // 仓库设置 - Copilot 梦境
+defineI18nPage(I18N["zh-CN"], "repository/settings/copilot/dreaming", () => ({ // 仓库设置 - Copilot 梦境
     "static": {
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
 
         "Copilot Dreaming": "Copilot 梦境",
+        "General settings": "常规设置",
         "Manage Dreaming for this repository. Only repository administrators can change this setting.": "管理此仓库的梦境功能。只有仓库管理员可以更改此设置。",
         "Dreaming works in the background to improve the memories and guidance Copilot uses in future coding sessions and code reviews.": "梦境在后台运行，改进 Copilot 在后续编程会话和代码审查中使用的记忆与指引。",
         "Memories are fully managed.": "记忆由 Copilot 自动管理。",
@@ -19922,9 +20375,9 @@ I18N["zh-CN"]["repository/settings/copilot/dreaming"] = { // 仓库设置 - Copi
             "Copilot Dreaming": "Copilot 梦境",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/suggestions"] = {
+defineI18nPage(I18N["zh-CN"], "repository/settings/suggestions", () => ({
     "static": {
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -19941,15 +20394,23 @@ I18N["zh-CN"]["repository/settings/suggestions"] = {
             "Full automation": "完全自动化",
                 "Every change is applied automatically. The agent only holds a change back if it's flagged as uncertain.": "自动应用所有更改。智能体仅在更改被标记为不确定时将其暂缓。",
     },
-};
+    "title": {
+        "static": {
+            "Agent suggestions for issues": "议题智能体建议",
+        },
+    },
+}));
 
-I18N["zh-CN"]["repository/settings/environments"] = { // 仓库设置 - 环境 /<user-name>/<repo-name>/settings/environment
+defineI18nPage(I18N["zh-CN"], "repository/settings/environments", () => ({ // 仓库设置 - 环境 /<user-name>/<repo-name>/settings/environment
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
 
         // 仓库 环境 /<user-name>/<repo-name>/settings/environments
             "New environment": "新建环境",
+            "Copilot agent secrets and variables are now managed from the": "Copilot 智能体的机密和变量现由",
+            "agent secrets page": "智能体机密页面管理",
+            ". Secrets and variables in this environment can continue to be used by Actions workflows, but any changes will not be reflected in the values available to agent workflows.": "。Actions 工作流仍可使用此环境的机密和变量。在此更改的值不会同步给智能体工作流。",
             "You can configure environments with protection rules, variables, and secrets.": "您可以使用保护规则，变量和机密配置环境。",
             "Learn more about configuring environments.": "了解更多关于配置环境的信息。",
 
@@ -20100,9 +20561,9 @@ I18N["zh-CN"]["repository/settings/environments"] = { // 仓库设置 - 环境 /
             [/Configure environment/, "配置环境"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/codespaces"] = { // 仓库设置 - 代码空间 /<user-name>/<repo-name>/settings/codespaces
+defineI18nPage(I18N["zh-CN"], "repository/settings/codespaces", () => ({ // 仓库设置 - 代码空间 /<user-name>/<repo-name>/settings/codespaces
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20158,6 +20619,11 @@ I18N["zh-CN"]["repository/settings/codespaces"] = { // 仓库设置 - 代码空�
                 "Your codespace will prebuild when a change is detected on the devcontainer.json and associated configuration files": "当检测到 devcontainer.json 和相关的配置文件有变化时，您的代码空间将预构建。",
             "Scheduled": "计划",
                 "Your codespace will prebuild on a schedule": "您的代码空间将按计划进行预构建",
+            "Select days": "选择星期",
+            "Selected days": "已选星期",
+            "Time and Time Zone": "时间与时区",
+            "Time zone": "时区",
+            "Select a time": "选择时间",
             "Days": "天",
                 "Weekdays": "工作日",
                 "Every day": "每日",
@@ -20181,6 +20647,11 @@ I18N["zh-CN"]["repository/settings/codespaces"] = { // 仓库设置 - 代码空�
                     "Southeast Asia": "东南亚",
                     "Australia": "澳大利亚",
             "Template history": "模板历史",
+            "Template versions": "模板版本",
+            "Choose when prebuilds run based on changes to your repository or a schedule to manage Actions usage.": "根据仓库变更或计划选择预构建运行时机，以管理 Actions 用量。",
+            "A prebuild will run on every push to this branch": "每次推送到此分支时运行预构建",
+            "A prebuild will run when a change is detected in the prebuild configuration": "检测到预构建配置变更时运行预构建",
+            "Prebuilds will run on a schedule": "按计划运行预构建",
                 "You can specify the number of prebuild template versions retained to speed up codespaces from an older commit to manage storage costs. The maximum value is 5 versions.": "您可以指定保留的预构建模板版本的数量，以加快旧提交的代码空间，以管理存储成本。最大值为 5 个版本。",
                 "Learn about template history": "了解模板历史",
             "versions": "个版本",
@@ -20204,16 +20675,19 @@ I18N["zh-CN"]["repository/settings/codespaces"] = { // 仓库设置 - 代码空�
 
     },
     "regexp": [ // 正则翻译
+        [/^\d{1,2}:\d{2} (?:AM|PM)(?:, \d{1,2}:\d{2} (?:AM|PM))*$/, times =>
+            times.replace(/(\d{1,2}:\d{2}) (AM|PM)/g, (_, time, period) => (period === "AM" ? "上午 " : "下午 ") + time).replaceAll(", ", "、")],
         ...I18N["zh-CN"]["repository-public"]["regexp"],
     ],
     "title": {
         "static": {
             "Codespaces": "代码空间",
+            "Codespaces New Prebuild Configuration": "代码空间 · 新建预构建设置",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/pages"] = { // 仓库设置页面(含组织仓库) /<user-name>/<repo-name>/settings
+defineI18nPage(I18N["zh-CN"], "repository/settings/pages", () => ({ // 仓库设置页面(含组织仓库) /<user-name>/<repo-name>/settings
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20343,9 +20817,14 @@ I18N["zh-CN"]["repository/settings/pages"] = { // 仓库设置页面(含组织�
         [/Your site's DNS settings are using a custom subdomain, ([a-zA-Z0-9][-a-zA-Z0-9]{0,62}(?:\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?), that's not set up with a correct CNAME record. We recommend you set this CNAME record to point at [YOUR USERNAME].github.io. For more information, see/, "您网站的 DNS 设置使用的是自定义子域 $1，该子域未设置正确的 CNAME 记录。我们建议您将此 CNAME 记录设置为指向 [YOUR USERNAME].github.io。有关详细信息，请参阅"],
         [/Something went wrong issuing a certificate for ([a-zA-Z0-9][-a-zA-Z0-9]{0,62}(?:\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+\.?). Please contact the Pages team./, "为 $1 颁发证书时出现问题。请联系 Pages 团队。"],
     ],
-};
+    "title": {
+        "static": {
+            "Pages": "GitHub Pages",
+        },
+    },
+}));
 
-I18N["zh-CN"]["repository/settings/security_analysis"] = { // 仓库设置 - 高级安全 /<user-name>/<repo-name>/settings/security_analysis
+defineI18nPage(I18N["zh-CN"], "repository/settings/security_analysis", () => ({ // 仓库设置 - 高级安全 /<user-name>/<repo-name>/settings/security_analysis
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20360,6 +20839,12 @@ I18N["zh-CN"]["repository/settings/security_analysis"] = { // 仓库设置 - 高
             "Agentic autofix": "智能体自动修复",
                 "Assign code scanning alerts to Copilot to create a fix and open a pull request. This feature consumes AI credits.": "将代码扫描警报分配给 Copilot，以创建修复并提交拉取请求。此功能会消耗 AI 点数。",
             "AI Scan": "AI 扫描",
+            "Identify code security findings using AI. All features": "使用 AI 识别代码安全问题。所有功能均会",
+            "consume AI credits": "消耗 AI 额度",
+            "AI Scan for repositories": "仓库 AI 扫描",
+            "Scan this repository with AI for additional security findings. Only scans the default branch.": "使用 AI 扫描此仓库，查找更多安全问题。仅扫描默认分支。",
+            "Scan for AI applications": "扫描 AI 应用",
+            "Find risks such as indirect prompt injection in AI applications and agents, in any language. Only scans pull requests.": "查找各类语言编写的 AI 应用和智能体中的间接提示注入等风险。仅扫描拉取请求。",
             "AI Scan for pull requests": "拉取请求 AI 扫描",
                 "Generate security findings for non-CodeQL languages using AI.": "使用 AI 检测 CodeQL 不支持的语言中的安全问题。",
                 "Identify code security findings using AI.": "使用 AI 识别代码安全问题。",
@@ -20383,6 +20868,15 @@ I18N["zh-CN"]["repository/settings/security_analysis"] = { // 仓库设置 - 高
             "Advanced Security features help keep your repository secure and updated. By enabling these features, you're granting us permission to perform read-only analysis on your repository.": "高级安全功能有助于保护您的仓库安全并保持更新。启用这些功能，即表示您授权我们对您的仓库执行只读分析。",
 
             "Private vulnerability reporting": "私下漏洞报告",
+                "Submission requirements": "提交要求",
+                "Require a CWE assignment": "要求指定 CWE",
+                "Require at least one CWE before submission.": "提交前必须指定至少一项 CWE。",
+                "Daily advisory limit": "每日漏洞报告上限",
+                "Limit how many private vulnerability reports this repository can receive per day.": "限制此仓库每天可接收的私下漏洞报告数量。",
+                "Trusted reporters": "受信任的报告者",
+                "Find a trusted reporter": "查找受信任的报告者",
+                "Find a trusted reporter...": "查找受信任的报告者…",
+                "Add trusted reporter": "添加受信任的报告者",
                 "Allow your community to privately report potential security vulnerabilities to maintainers and repository owners.": "允许您的社区向维护者和仓库所有者私下报告潜在的安全漏洞。",
                 "Learn more about private vulnerability reporting": "了解更多关于私下漏洞报告的信息",
 
@@ -20596,11 +21090,12 @@ I18N["zh-CN"]["repository/settings/security_analysis"] = { // 仓库设置 - 高
     "title": {
         "regexp": [
             [/Settings · Advanced Security/, "设置 · 高级安全"],
+            [/^Private vulnerability reporting · Advanced Security · (.+)$/, "私下漏洞报告 · 高级安全 · $1"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/keys"] = { // 仓库设置 - 部署密钥 /<user-name>/<repo-name>/settings/keys
+defineI18nPage(I18N["zh-CN"], "repository/settings/keys", () => ({ // 仓库设置 - 部署密钥 /<user-name>/<repo-name>/settings/keys
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20655,9 +21150,9 @@ I18N["zh-CN"]["repository/settings/keys"] = { // 仓库设置 - 部署密钥 /<u
             "Add deploy key": "添加部署密钥",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/secrets"] = { // 仓库设置 - 机密 /<user-name>/<repo-name>/settings/secrets
+defineI18nPage(I18N["zh-CN"], "repository/settings/secrets", () => ({ // 仓库设置 - 机密 /<user-name>/<repo-name>/settings/secrets
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20665,6 +21160,8 @@ I18N["zh-CN"]["repository/settings/secrets"] = { // 仓库设置 - 机密 /<user
         // 操作机密 /<user-name>/<repo-name>/settings/secrets/actions
             "Actions secrets and variables": "Actions 机密和变量",
             "Agents secrets and variables": "智能体机密和变量",
+            "Agents secrets": "智能体机密",
+            "New secret": "新建机密",
                 "Anyone with collaborator access to this repository can use these secrets and variables for the Copilot cloud agent.": "任何拥有此仓库协作者权限的人都可以将这些机密和变量用于 Copilot 云端智能体。",
             "New repository secret": "新建仓库机密",
             "Secrets and variables allow you to manage reusable configuration data. Secrets are": "机密和变量允许您管理可重复使用的配置数据。机密是",
@@ -20799,12 +21296,17 @@ I18N["zh-CN"]["repository/settings/secrets"] = { // 仓库设置 - 机密 /<user
             [/Add Actions variable/, "新建 Actions 变量"],
             [/Codespaces secrets/, "代码空间机密"],
             [/Add Codespaces secret/, "新建代码空间机密"],
+            [/^Agents secrets\b/, "智能体机密"],
+            [/^Add Agents secret\b/, "新建智能体机密"],
+            [/^Agents variables\b/, "智能体变量"],
+            [/^Dependabot secrets\b/, "Dependabot 机密"],
+            [/^Add Dependabot secret\b/, "新建 Dependabot 机密"],
         ],
     },
-};
-I18N["zh-CN"]["repository/settings/variables"] = I18N["zh-CN"]["repository/settings/secrets"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/settings/variables", "repository/settings/secrets");
 
-I18N["zh-CN"]["repository/settings/installations"] = { // 仓库设置 - GitHub 应用 /<user-name>/<repo-name>/settings/installations
+defineI18nPage(I18N["zh-CN"], "repository/settings/installations", () => ({ // 仓库设置 - GitHub 应用 /<user-name>/<repo-name>/settings/installations
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20828,9 +21330,9 @@ I18N["zh-CN"]["repository/settings/installations"] = { // 仓库设置 - GitHub 
             "GitHub Apps": "GitHub 应用",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/notifications"] = { // 仓库设置 - 邮件通知 /<user-name>/<repo-name>/settings/notifications/edit
+defineI18nPage(I18N["zh-CN"], "repository/settings/notifications", () => ({ // 仓库设置 - 邮件通知 /<user-name>/<repo-name>/settings/notifications/edit
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20857,9 +21359,9 @@ I18N["zh-CN"]["repository/settings/notifications"] = { // 仓库设置 - 邮件�
             "Configure email notifications": "配置电子邮件通知",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/settings/key_links"] = { // 仓库设置 - 自动链接引用（注：只有专业版有） /<user-name>/<repo-name>/settings/key_links
+defineI18nPage(I18N["zh-CN"], "repository/settings/key_links", () => ({ // 仓库设置 - 自动链接引用（注：只有专业版有） /<user-name>/<repo-name>/settings/key_links
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -20894,9 +21396,9 @@ I18N["zh-CN"]["repository/settings/key_links"] = { // 仓库设置 - 自动链�
             "Add autolink reference": "添加自动链接引用",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/transfer"] = { // 转让仓库
+defineI18nPage(I18N["zh-CN"], "repository/transfer", () => ({ // 转让仓库
     "static": { // 静态翻译
 
         // 转让仓库 /<user-name>/<repo-name>/transfer
@@ -20965,9 +21467,9 @@ I18N["zh-CN"]["repository/transfer"] = { // 转让仓库
         [/(\d+) codespaces?/, "$1 个代码空间"],
         [/is available./, "名称可用。"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/codespaces"] = { // 仓库 - 代码空间界面 /<user-name>/<repo-name>/codespaces
+defineI18nPage(I18N["zh-CN"], "repository/codespaces", () => ({ // 仓库 - 代码空间界面 /<user-name>/<repo-name>/codespaces
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -21030,9 +21532,9 @@ I18N["zh-CN"]["repository/codespaces"] = { // 仓库 - 代码空间界面 /<user
         [/(\d+) codespaces?/, "$1 个代码空间"],
         [/Last used ([^ ]+)/, "上次使用 $1"],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/custom-properties"] = { // 仓库 - 自定义属性 https://github.com/<uesr-name>/<repo-name>/custom-properties
+defineI18nPage(I18N["zh-CN"], "repository/custom-properties", () => ({ // 仓库 - 自定义属性 https://github.com/<uesr-name>/<repo-name>/custom-properties
     "static": {
         "Custom properties": "自定义属性",
         "Custom properties allow you to decorate your repository with information such as compliance frameworks, data sensitivity, or project details.": "自定义属性允许您为仓库添加信息，例如合规框架、数据敏感性或项目详情。",
@@ -21043,9 +21545,9 @@ I18N["zh-CN"]["repository/custom-properties"] = { // 仓库 - 自定义属性 ht
         "and how to set them at the organization level.": "以及如何在组织级别进行设置。",
     },
     "regexp": [],
-};
+}));
 
-I18N["zh-CN"]["repository/codespaces"] = { // 仓库 - 内容举报 /<user-name>/<repo-name>/reported_content
+defineI18nPage(I18N["zh-CN"], "repository/reported_content", () => ({ // 仓库 - 内容举报 /<user-name>/<repo-name>/reported_content
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
 
@@ -21069,11 +21571,11 @@ I18N["zh-CN"]["repository/codespaces"] = { // 仓库 - 内容举报 /<user-name>
     "regexp": [ // 正则翻译
 
     ],
-};
+}));
 
 // 仓库相关==
 
-I18N["zh-CN"]["homepage"] = { // 未登录的首页
+defineI18nPage(I18N["zh-CN"], "homepage", () => ({ // 未登录的首页
     "static": { // 静态翻译
         "Explore the latest tools from Universe '25": "探索 Universe '25 的最新工具",
         "The future of building happens together": "构建未来的方式是共同创造",
@@ -21344,11 +21846,11 @@ I18N["zh-CN"]["homepage"] = { // 未登录的首页
             "GitHub · Change is constant. GitHub keeps you ahead. · GitHub · GitHub": "GitHub · 变化是常态，GitHub 让您始终领先 · GitHub",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["home"] = I18N["zh-CN"]["homepage"];
+defineI18nAlias(I18N["zh-CN"], "home", "homepage");
 
-I18N["zh-CN"]["session-authentication"] = { // 登录页 包含(/login, /session, /sessions/two-factor, sessions/recovery, /sessions/recovery/token, /password_reset等)
+defineI18nPage(I18N["zh-CN"], "session-authentication", () => ({ // 登录页 包含(/login, /session, /sessions/two-factor, sessions/recovery, /sessions/recovery/token, /password_reset等)
     "static": { // 静态翻译
 
         // 登录页 https://github.com/login
@@ -21791,14 +22293,14 @@ I18N["zh-CN"]["session-authentication"] = { // 登录页 包含(/login, /session
             "Oh no · GitHub": "糟糕 · GitHub",
         },
     },
-};
-I18N["zh-CN"].login = I18N["zh-CN"]["session-authentication"];
-I18N["zh-CN"].logout = I18N["zh-CN"]["session-authentication"];
-I18N["zh-CN"].session = I18N["zh-CN"]["session-authentication"];
-I18N["zh-CN"].sessions = I18N["zh-CN"]["session-authentication"];
-I18N["zh-CN"].password_reset = I18N["zh-CN"]["session-authentication"];
+}));
+defineI18nAlias(I18N["zh-CN"], "login", "session-authentication");
+defineI18nAlias(I18N["zh-CN"], "logout", "session-authentication");
+defineI18nAlias(I18N["zh-CN"], "session", "session-authentication");
+defineI18nAlias(I18N["zh-CN"], "sessions", "session-authentication");
+defineI18nAlias(I18N["zh-CN"], "password_reset", "session-authentication");
 
-I18N["zh-CN"]["signup"] = { // 注册页
+defineI18nPage(I18N["zh-CN"], "signup", () => ({ // 注册页
     "static": { // 静态翻译
         "Create your free account": "创建免费账户",
             "Explore GitHub's core features for individuals and organizations.": "探索 GitHub 为个人及组织提供的核心功能。",
@@ -21864,9 +22366,9 @@ I18N["zh-CN"]["signup"] = { // 注册页
             "Sign up for GitHub · GitHub": "注册 GitHub · GitHub",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["account_verifications"] = {
+defineI18nPage(I18N["zh-CN"], "account_verifications", () => ({
     "static": {
         ...I18N["zh-CN"]["signup"]["static"],
 
@@ -21878,9 +22380,9 @@ I18N["zh-CN"]["account_verifications"] = {
             "update your email address": "修改邮箱",
     },
     "regexp": [],
-};
+}));
 
-I18N["zh-CN"]["notifications"] = { // 通知页面
+defineI18nPage(I18N["zh-CN"], "notifications", () => ({ // 通知页面
     "static": { // 静态翻译
         "Notifications": "通知",
         "All": "全部",
@@ -22056,9 +22558,9 @@ I18N["zh-CN"]["notifications"] = { // 通知页面
             "Notifications": "通知",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["watching"] = { // 关注的仓库页面
+defineI18nPage(I18N["zh-CN"], "watching", () => ({ // 关注的仓库页面
     "static": { // 静态翻译
         "Notifications": "通知",
         "Watching": "关注",
@@ -22123,9 +22625,9 @@ I18N["zh-CN"]["watching"] = { // 关注的仓库页面
         [/You will stop receiving notifications for all repositories owned by ([^ ]+) that you are watching./, "您将停止接收您所关注的 $1 拥有的所有仓库的通知。"],
         [/([^ ]+)'s repositories/, "$1 的仓库"],
     ],
-};
+}));
 
-I18N["zh-CN"]["notifications/subscriptions"] = { //订阅的仓库页面
+defineI18nPage(I18N["zh-CN"], "notifications/subscriptions", () => ({ //订阅的仓库页面
     "static": { // 静态翻译
         "Notifications": "通知",
         "Watching": "关注",
@@ -22175,9 +22677,9 @@ I18N["zh-CN"]["notifications/subscriptions"] = { //订阅的仓库页面
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["stars"] = { // 星标 https://github.com/stars/<user-name>
+defineI18nPage(I18N["zh-CN"], "stars", () => ({ // 星标 https://github.com/stars/<user-name>
     "static": { // 静态翻译
         "Your Stars": "我的星标",
         "Browse your starred repositories and topics": "浏览我的星标仓库和主题",
@@ -22228,9 +22730,9 @@ I18N["zh-CN"]["stars"] = { // 星标 https://github.com/stars/<user-name>
             "Your starred topics": "我的星标主题",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["issues"] = { // 议题页面
+defineI18nPage(I18N["zh-CN"], "issues", () => ({ // 议题页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository/issues"]["static"],
 
@@ -22626,9 +23128,9 @@ I18N["zh-CN"]["issues"] = { // 议题页面
             "Pull requests - Review requests": "拉取请求 - 审查请求",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["pulls"] = { // 拉取请求页面
+defineI18nPage(I18N["zh-CN"], "pulls", () => ({ // 拉取请求页面
     "static": {
         ...I18N["zh-CN"]["issues"]["static"],
 
@@ -22757,10 +23259,10 @@ I18N["zh-CN"]["pulls"] = { // 拉取请求页面
         [/Last year/, "去年"],
         [/Any time/, "任意时间"],
     ],
-}
+}));
 
 
-I18N["zh-CN"]["repos"] = {
+defineI18nPage(I18N["zh-CN"], "repos", () => ({
     "static": {
         "My contributions": "我的贡献",
         "My repositories": "我的仓库",
@@ -22815,9 +23317,9 @@ I18N["zh-CN"]["repos"] = {
         [/(\d+) repositor(y|ies)/, "$1 个仓库"],
         [/([^ ]+)’s past year of commit activity/, "近几年 $1 的提交活动"],
     ],
-};
+}));
 
-I18N["zh-CN"]["search"] = { // 搜索页面
+defineI18nPage(I18N["zh-CN"], "search", () => ({ // 搜索页面
     "static": { // 静态翻译
         "More than": "多余",
         "ms": "毫秒", // 时间，前面"结果"走正则匹配
@@ -23214,10 +23716,10 @@ I18N["zh-CN"]["search"] = { // 搜索页面
             "Marketplace search results": "市场搜索结果",
         },
     },
-};
-I18N["zh-CN"]["repository/search"] = I18N["zh-CN"]["search"];
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/search", "search");
 
-I18N["zh-CN"]["discussions"] = {
+defineI18nPage(I18N["zh-CN"], "discussions", () => ({
     "static": { // 静态翻译
         // https://github.com/discussions
             "Discussions": "讨论",
@@ -23243,9 +23745,9 @@ I18N["zh-CN"]["discussions"] = {
             "Discussions": "讨论",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["gist"] = { // 代码片段页面
+defineI18nPage(I18N["zh-CN"], "gist", () => ({ // 代码片段页面
     "static": { // 静态翻译
         // 快捷键
         "Site wide shortcuts": "全局快捷键",
@@ -23526,9 +24028,9 @@ I18N["zh-CN"]["gist"] = { // 代码片段页面
             [/Search/, "搜索"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["login/oauth"] = { // 应用授权
+defineI18nPage(I18N["zh-CN"], "login/oauth", () => ({ // 应用授权
     "static": { // 静态翻译
         // 第三页 安装中
 
@@ -23606,10 +24108,10 @@ I18N["zh-CN"]["login/oauth"] = { // 应用授权
         // [/Installing and authorizing (.*) immediately grants these permissions on your account:/, "安装和授权 $1 则会立即授予您账户的以下权限："],
         [/Selected (\d+) repositor(y|ies)./, "选择了 $1 个仓库。"],
     ],
-};
+}));
 // I18N["zh-CN"]["installations/new"] = I18N["zh-CN"]["login/oauth"];
 
-I18N["zh-CN"]["explore"] = { // 探索页面
+defineI18nPage(I18N["zh-CN"], "explore", () => ({ // 探索页面
     "static": { // 静态翻译
 
         // github.com/explore
@@ -23690,9 +24192,9 @@ I18N["zh-CN"]["explore"] = { // 探索页面
             "Explore GitHub": "探索 GitHub",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["topics"] = { // 探索-->主题页面
+defineI18nPage(I18N["zh-CN"], "topics", () => ({ // 探索-->主题页面
     "static": { // 静态翻译
 
         // github.com/topics
@@ -23759,9 +24261,9 @@ I18N["zh-CN"]["topics"] = { // 探索-->主题页面
             [/GitHub Topics/, "GitHub 主题"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["trending"] = { // 热门页面
+defineI18nPage(I18N["zh-CN"], "trending", () => ({ // 热门页面
     "static": { // 静态翻译
         "Explore": "探索",
         "Topics": "主题",
@@ -23832,9 +24334,9 @@ I18N["zh-CN"]["trending"] = { // 热门页面
             "Trending developers on GitHub this month": "本月热门开发者",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["collections"] = { // 集合页面
+defineI18nPage(I18N["zh-CN"], "collections", () => ({ // 集合页面
     "static": { // 静态翻译
         "Explore": "探索",
         "Topics": "主题",
@@ -23859,9 +24361,9 @@ I18N["zh-CN"]["collections"] = { // 集合页面
             [/Collection: /, "集合："],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["sponsors"] = { // 赞助界面
+defineI18nPage(I18N["zh-CN"], "sponsors", () => ({ // 赞助界面
     "static": {
         // 赞助者首页 https://github.com/sponsors
             "Invest in the software that powers your world": "投资驱动您世界的项目",
@@ -24359,9 +24861,9 @@ I18N["zh-CN"]["sponsors"] = { // 赞助界面
             [/Sponsor @(.+) on GitHub Sponsors/, "GitHub 赞助上赞助者 @$1"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["showcases"] = { // 展示页面
+defineI18nPage(I18N["zh-CN"], "showcases", () => ({ // 展示页面
     "static": { // 静态翻译
         "Open source showcases": "开源展示",
         "Browse popular repositories based on the topic that interests you most.": "浏览热门仓库基于您最感兴趣的主题。",
@@ -24369,9 +24871,9 @@ I18N["zh-CN"]["showcases"] = { // 展示页面
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["account/organizations/new"] = { // 创建组织
+defineI18nPage(I18N["zh-CN"], "account/organizations/new", () => ({ // 创建组织
     "static": { // 静态翻译
         // 创建免费的组织 https://github.com/account/organizations/new?coupon=&plan=team_free
         // https://github.com/account/organizations/new?coupon=&plan=free
@@ -24435,9 +24937,40 @@ I18N["zh-CN"]["account/organizations/new"] = { // 创建组织
             "Set up your organization": "设置您的组织",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["account/choose"] = { // 账户升级选择
+defineI18nPage(I18N["zh-CN"], "account/enterprises/new", () => ({ // 选择企业套餐
+    "static": {
+        "30-day free trial": "免费试用 30 天",
+        "Unlock GitHub's premium features": "解锁 GitHub 高级功能",
+        "What you get in your premium free trial:": "免费试用包含以下高级功能：",
+        "Enterprise:": "企业版：",
+        "Seamlessly plan, build, and ship great software with an extensible DevOps platform": "使用可扩展的 DevOps 平台，轻松规划、构建和交付优质软件",
+        "For Copilot access, please": "如需使用 Copilot，请",
+        "contact sales": "联系销售团队",
+        "Advanced Security:": "高级安全：",
+        "Spend less time fixing security vulnerabilities with AI-powered AppSec tools": "使用 AI 驱动的应用安全工具，缩短修复安全漏洞所需的时间",
+        "Start by choosing an enterprise type": "选择企业类型",
+        "Your enterprise type determines whether members can contribute to public repositories and if they can use their personal GitHub accounts.": "企业类型决定成员能否向公开仓库贡献内容，以及能否使用个人 GitHub 账户。",
+        "Learn more about enterprise types": "深入了解企业类型",
+        "Recommended for public and private work": "推荐用于公开和私有项目",
+        "Enterprise with personal accounts": "使用个人账户的企业",
+        "For public, open source and private work, that allows members to access your repositories with their personal GitHub accounts.": "适用于公开、开源和私有项目。成员可以使用个人 GitHub 账户访问您企业的仓库。",
+        "Get started with personal accounts": "开始使用个人账户",
+        "Recommended for internal work": "推荐用于内部项目",
+        "Enterprise with managed users": "使用托管用户的企业",
+        "For private and internal work only, with member accounts provisioned from your identity provider.": "仅适用于私有和内部项目。成员账户由您的身份提供商创建。",
+        "Choose which geographical location to store your data": "可选择存储数据的地区",
+        "Get started with managed users": "开始使用托管用户",
+    },
+    "title": {
+        "static": {
+            "Choose an Enterprise plan": "选择企业套餐",
+        },
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "account/choose", () => ({ // 账户升级选择
     "static": { // 静态翻译
         // https://github.com/account/choose?action=upgrade
             "Which do you want to upgrade?": "您想升级哪个？",
@@ -24448,9 +24981,9 @@ I18N["zh-CN"]["account/choose"] = { // 账户升级选择
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["account/upgrade"] = { // 账户
+defineI18nPage(I18N["zh-CN"], "account/upgrade", () => ({ // 账户
     "static": {
         // https://github.com/account/upgrade?plan=pro&source=account+compare+plans
             "Upgrade your account from GitHub Free to GitHub Pro": "从 GitHub 免费版升级到 GitHub 专业版",
@@ -24498,9 +25031,9 @@ I18N["zh-CN"]["account/upgrade"] = { // 账户
     "regexp": [
         [/Payment due/, "付款截止日期为"],
     ],
-};
+}));
 
-I18N["zh-CN"]["marketplace"] = { // GitHub 市场
+defineI18nPage(I18N["zh-CN"], "marketplace", () => ({ // GitHub 市场
     "static": { // 静态翻译
         "Search Marketplace": "搜索市场",
         "Listing type": "显示类型",
@@ -25229,9 +25762,9 @@ I18N["zh-CN"]["marketplace"] = { // GitHub 市场
             [/Models/, "模型"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["apps"] = { // GitHub 应用
+defineI18nPage(I18N["zh-CN"], "apps", () => ({ // GitHub 应用
     "static": { // 静态翻译
 
         // GitHub 应用页面 https://github.com/apps/<app-name>
@@ -25323,9 +25856,9 @@ I18N["zh-CN"]["apps"] = { // GitHub 应用
         [/Where do you want to install (.*)\?/, "您想把 $1 安装在哪里？"],
         [/(.*) is installed. Click to configure./, "$1 已安装。点击进行配置。"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs"] = { // 组织页面
+defineI18nPage(I18N["zh-CN"], "orgs", () => ({ // 组织页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-public"]["static"],
         //>>>>>>>>>>>>>>>>>> 组织主页/概况页 <<<<<<<<<<<<<<<<<<<<<
@@ -25541,15 +26074,15 @@ I18N["zh-CN"]["orgs"] = { // 组织页面
             "Choose a plan": "选择一个计划",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["orgs/repositories"] = I18N["zh-CN"]["page-profile/repositories"];
+defineI18nAlias(I18N["zh-CN"], "orgs/repositories", "page-profile/repositories");
 
-I18N["zh-CN"]["orgs/projects"] = I18N["zh-CN"]["page-profile/projects"];
+defineI18nAlias(I18N["zh-CN"], "orgs/projects", "page-profile/projects");
 
-I18N["zh-CN"]["orgs/packages"] = I18N["zh-CN"]["page-profile/packages"];
+defineI18nAlias(I18N["zh-CN"], "orgs/packages", "page-profile/packages");
 
-I18N["zh-CN"]["orgs/people"] = { // 组织 - 成员标签卡
+defineI18nPage(I18N["zh-CN"], "orgs/people", () => ({ // 组织 - 成员标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-public"]["static"],
 
@@ -25716,12 +26249,12 @@ I18N["zh-CN"]["orgs/people"] = { // 组织 - 成员标签卡
             [/Security Managers for/, "安全管理员"],
         ],
     },
-};
-I18N["zh-CN"]["orgs/outside-collaborators"] = I18N["zh-CN"]["orgs/people"];
-I18N["zh-CN"]["orgs/pending_collaborators"] = I18N["zh-CN"]["orgs/people"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/outside-collaborators", "orgs/people");
+defineI18nAlias(I18N["zh-CN"], "orgs/pending_collaborators", "orgs/people");
 
 
-I18N["zh-CN"]["orgs/teams"] = { // 组织 - 团队标签卡
+defineI18nPage(I18N["zh-CN"], "orgs/teams", () => ({ // 组织 - 团队标签卡
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-public"]["static"],
         "Organization roles": "组织角色",
@@ -25862,10 +26395,10 @@ I18N["zh-CN"]["orgs/teams"] = { // 组织 - 团队标签卡
         [/Add member to (.+)/, "添加成员至 $1"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
-I18N["zh-CN"]["orgs/new-team"]= I18N["zh-CN"]["orgs/teams"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/new-team", "orgs/teams");
 
-I18N["zh-CN"]["orgs/invitations"] = { // 组织 - 邀请页面
+defineI18nPage(I18N["zh-CN"], "orgs/invitations", () => ({ // 组织 - 邀请页面
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-public"]["static"],
 
@@ -25899,9 +26432,9 @@ I18N["zh-CN"]["orgs/invitations"] = { // 组织 - 邀请页面
         [/Invite a member to ([^ ]+)/, "邀请会员加入 $1"],
         [/is already a member of ([^ ]+)./, "已经是 $1 的成员。"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/invitation"] = { // 组织 - 接受邀请页面
+defineI18nPage(I18N["zh-CN"], "orgs/invitation", () => ({ // 组织 - 接受邀请页面
     "static": {
 
         // 接受邀请 https://github.com/<orgs-name>/invitation
@@ -25934,9 +26467,9 @@ I18N["zh-CN"]["orgs/invitation"] = { // 组织 - 接受邀请页面
         [/of ([^ ]+) may be able to see:/, "$1 将可以查看："],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/domain/new"] = { // 组织 - 添加域名
+defineI18nPage(I18N["zh-CN"], "orgs/domain/new", () => ({ // 组织 - 添加域名
     "static": { // 静态翻译
         "Verified & approved domains": "经验证和批准的域名",
         "Add a domain": "添加域名",
@@ -25947,9 +26480,9 @@ I18N["zh-CN"]["orgs/domain/new"] = { // 组织 - 添加域名
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/profile"] = { // 组织设置 - 组织资料
+defineI18nPage(I18N["zh-CN"], "orgs/settings/profile", () => ({ // 组织设置 - 组织资料
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26093,9 +26626,9 @@ I18N["zh-CN"]["orgs/settings/profile"] = { // 组织设置 - 组织资料
         [/(Link to social profile )(\d+)/, "社交账户链接 $2"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/policies/repositories"] = { // 组织设置 - 策略 - 仓库策略
+defineI18nPage(I18N["zh-CN"], "orgs/settings/policies/repositories", () => ({ // 组织设置 - 策略 - 仓库策略
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26108,9 +26641,9 @@ I18N["zh-CN"]["orgs/settings/policies/repositories"] = { // 组织设置 - 策�
             "until you upgrade this organization account to GitHub Team.": "直到您将此组织账户升级至 GitHub 团体版。",
             "New policy": "新建策略",
     }
-}
+}));
 
-I18N["zh-CN"]["orgs/settings/roles"] = { // 组织设置 - 仓库角色
+defineI18nPage(I18N["zh-CN"], "orgs/settings/roles", () => ({ // 组织设置 - 仓库角色
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26144,9 +26677,9 @@ I18N["zh-CN"]["orgs/settings/roles"] = { // 组织设置 - 仓库角色
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/member_privileges"] = { // 组织设置 - 成员权限
+defineI18nPage(I18N["zh-CN"], "orgs/settings/member_privileges", () => ({ // 组织设置 - 成员权限
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26308,9 +26841,9 @@ I18N["zh-CN"]["orgs/settings/member_privileges"] = { // 组织设置 - 成员权
         [/If enabled, all users with read access can create and comment on discussions in ([^ ]+)’s repositories./, "如果启用，所有具有读取权限的用户都可以在 $1 的仓库中创建和评论讨论。"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/teams"] = { // 组织设置 - 团队讨论
+defineI18nPage(I18N["zh-CN"], "orgs/settings/teams", () => ({ // 组织设置 - 团队讨论
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26333,9 +26866,9 @@ I18N["zh-CN"]["orgs/settings/teams"] = { // 组织设置 - 团队讨论
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/import-export"] = { // 组织设置 - 导入/导出
+defineI18nPage(I18N["zh-CN"], "orgs/settings/import-export", () => ({ // 组织设置 - 导入/导出
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26354,9 +26887,9 @@ I18N["zh-CN"]["orgs/settings/import-export"] = { // 组织设置 - 导入/导出
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/blocked_users"] = { // 组织设置 - 黑名单
+defineI18nPage(I18N["zh-CN"], "orgs/settings/blocked_users", () => ({ // 组织设置 - 黑名单
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26393,9 +26926,9 @@ I18N["zh-CN"]["orgs/settings/blocked_users"] = { // 组织设置 - 黑名单
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/interaction_limits"] = { // 组织设置 - 互动限制
+defineI18nPage(I18N["zh-CN"], "orgs/settings/interaction_limits", () => ({ // 组织设置 - 互动限制
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26432,9 +26965,9 @@ I18N["zh-CN"]["orgs/settings/interaction_limits"] = { // 组织设置 - 互动�
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/code_review_limits"] = { // 组织设置 - 代码审查限制
+defineI18nPage(I18N["zh-CN"], "orgs/settings/code_review_limits", () => ({ // 组织设置 - 代码审查限制
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26450,9 +26983,9 @@ I18N["zh-CN"]["orgs/settings/code_review_limits"] = { // 组织设置 - 代码�
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/moderators"] = { // 组织设置 - 版主
+defineI18nPage(I18N["zh-CN"], "orgs/settings/moderators", () => ({ // 组织设置 - 版主
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26475,9 +27008,9 @@ I18N["zh-CN"]["orgs/settings/moderators"] = { // 组织设置 - 版主
         [/Successfully removed (@[^\n]+) as a moderator/, "已成功将 $1 的版主身份移除"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/repository-defaults"] = { // 组织设置 - 仓库 / 默认值
+defineI18nPage(I18N["zh-CN"], "orgs/settings/repository-defaults", () => ({ // 组织设置 - 仓库 / 默认值
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26545,9 +27078,9 @@ I18N["zh-CN"]["orgs/settings/repository-defaults"] = { // 组织设置 - 仓库 
         [/Your default branch name will be ([^ ]+)/, "您的默认分支名称将是 $1"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/topics"] = { // 组织设置 - 仓库 /仓库主题
+defineI18nPage(I18N["zh-CN"], "orgs/topics", () => ({ // 组织设置 - 仓库 /仓库主题
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26561,9 +27094,9 @@ I18N["zh-CN"]["orgs/topics"] = { // 组织设置 - 仓库 /仓库主题
         [/There are no repositories in ([^ ]+) that you’ve contributed to and that you can set topics on./, "$1  中没有您贡献过的并且可以设置主题的仓库。"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/codespaces"] = { // 组织设置 - 仓库 /代码空间
+defineI18nPage(I18N["zh-CN"], "orgs/settings/codespaces", () => ({ // 组织设置 - 仓库 /代码空间
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
         "To manage Codespace ownership settings, please": "要管理代码空间所有权设置，请",
@@ -26601,9 +27134,9 @@ I18N["zh-CN"]["orgs/settings/codespaces"] = { // 组织设置 - 仓库 /代码�
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/sandboxes"] = {
+defineI18nPage(I18N["zh-CN"], "orgs/settings/sandboxes", () => ({
     "static": {
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26623,9 +27156,9 @@ I18N["zh-CN"]["orgs/settings/sandboxes"] = {
             "Sandboxes": "沙盒"
         }
     }
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/custom-properties"] = { // 组织设置 - 自定义属性
+defineI18nPage(I18N["zh-CN"], "orgs/settings/custom-properties", () => ({ // 组织设置 - 自定义属性
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
         ...I18N["zh-CN"]["repository/custom-properties"]["static"],
@@ -26638,9 +27171,9 @@ I18N["zh-CN"]["orgs/settings/custom-properties"] = { // 组织设置 - 自定义
             "Custom properties": "自定义属性",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/issue-fields"] = { // 组织设置 - 议题字段
+defineI18nPage(I18N["zh-CN"], "orgs/settings/issue-fields", () => ({ // 组织设置 - 议题字段
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26657,9 +27190,9 @@ I18N["zh-CN"]["orgs/settings/issue-fields"] = { // 组织设置 - 议题字段
             "Issue fields": "议题字段",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/copilot"] = {  // 组织设置 - GitHub Copilot
+defineI18nPage(I18N["zh-CN"], "orgs/settings/copilot", () => ({  // 组织设置 - GitHub Copilot
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -26933,9 +27466,9 @@ I18N["zh-CN"]["orgs/settings/copilot"] = {  // 组织设置 - GitHub Copilot
             ...I18N["zh-CN"]["repository/settings/copilot/code_review"].title.regexp,
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/actions"] = { // 组织设置 - 操作
+defineI18nPage(I18N["zh-CN"], "orgs/settings/actions", () => ({ // 组织设置 - 操作
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27150,9 +27683,28 @@ I18N["zh-CN"]["orgs/settings/actions"] = { // 组织设置 - 操作
         [/(\d+) caches?/, "$1 项缓存"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/discussions"] = { // 组织设置 - 讨论
+defineI18nPage(I18N["zh-CN"], "orgs/settings/actions/rules/insights", () => ({ // 组织设置 - Actions - 规则洞察
+    "static": { // 静态翻译
+        ...I18N["zh-CN"]["orgs/settings/actions"]["static"],
+        ...I18N["zh-CN"]["orgs-settings-insights"]["static"],
+    },
+    "regexp": [ // 正则翻译
+        ...I18N["zh-CN"]["orgs/settings/actions"]["regexp"],
+        ...I18N["zh-CN"]["orgs-settings-insights"]["regexp"],
+    ],
+    "title": {
+        "static": {
+            ...I18N["zh-CN"]["orgs-settings-insights"]["title"]["static"],
+        },
+        "regexp": [
+            ...I18N["zh-CN"]["orgs-settings-insights"]["title"]["regexp"],
+        ],
+    },
+}));
+
+defineI18nPage(I18N["zh-CN"], "orgs/settings/discussions", () => ({ // 组织设置 - 讨论
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27177,9 +27729,9 @@ I18N["zh-CN"]["orgs/settings/discussions"] = { // 组织设置 - 讨论
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/projects"] = { // 组织设置 - 计划 - 项目
+defineI18nPage(I18N["zh-CN"], "orgs/settings/projects", () => ({ // 组织设置 - 计划 - 项目
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27206,9 +27758,9 @@ I18N["zh-CN"]["orgs/settings/projects"] = { // 组织设置 - 计划 - 项目
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/security"] = { // 组织设置 - 身份验证安全
+defineI18nPage(I18N["zh-CN"], "orgs/settings/security", () => ({ // 组织设置 - 身份验证安全
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27237,9 +27789,9 @@ I18N["zh-CN"]["orgs/settings/security"] = { // 组织设置 - 身份验证安全
         [/Require two-factor authentication for everyone in the ([^]+) organization./, "要求对 $1 组织中的每个成员进行双因素身份验证。"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/security_analysis"] = { // 组织设置 - 代码安全性与分析
+defineI18nPage(I18N["zh-CN"], "orgs/settings/security_analysis", () => ({ // 组织设置 - 代码安全性与分析
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27410,9 +27962,9 @@ I18N["zh-CN"]["orgs/settings/security_analysis"] = { // 组织设置 - 代码安
         [/(\d+) selected repositor(y|ies)/, "$1 个选定的仓库"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/dependabot_rules"] = { // 组织设置 - Dependabot 规则
+defineI18nPage(I18N["zh-CN"], "orgs/settings/dependabot_rules", () => ({ // 组织设置 - Dependabot 规则
     "static": { // 静态翻译
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-settings-menu"]["static"],
@@ -27432,6 +27984,11 @@ I18N["zh-CN"]["orgs/settings/dependabot_rules"] = { // 组织设置 - Dependabot
                 "Edit curated rule": "编辑策划规则",
                 "Edit rule": "编辑规则",  // 仓库规则
                 "Dismiss low-impact alerts for development-scoped dependencies": "解除开发范围下依赖项的低影响警报",
+                "Dismiss package malware alerts": "忽略软件包恶意软件警报",
+                    "Matches malware:": "匹配条件 malware:",
+                    "This rule auto-dismisses alerts for": "此规则会自动忽略",
+                    "false positives from private packages": "私有软件包的误报",
+                    "as well as public packages where all versions are flagged as malicious.": "，以及所有版本均被标记为恶意的公开软件包所产生的警报。",
                     "In a developer (non-production or runtime) environment, these alerts are unlikely to be exploitable or have limited effect like slow builds or long-running tests.": "在开发人员（非生产或运行时）环境中，这些警报不太可能被利用，或者影响有限，例如缓慢的构建或长时间运行的测试。",
                     "Learn more about this methodology.": "了解更多关于此方式的信息。",
             "Repository rules": "仓库规则", // 仓库规则
@@ -27508,10 +28065,15 @@ I18N["zh-CN"]["orgs/settings/dependabot_rules"] = { // 组织设置 - Dependabot
         [/This will permanently delete the rule \"(.*)\" and potentially reopen associated alerts./, "这将永久删除规则 “$1” 并可能重新打开相关警报。"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
-I18N["zh-CN"]["repository/settings/dependabot_rules"] = I18N["zh-CN"]["orgs/settings/dependabot_rules"];
+    "title": {
+        "static": {
+            "Dependabot rules": "Dependabot 规则",
+        },
+    },
+}));
+defineI18nAlias(I18N["zh-CN"], "repository/settings/dependabot_rules", "orgs/settings/dependabot_rules");
 
-I18N["zh-CN"]["orgs/settings/domains"] = { // 组织设置 - 经验证和批准的域名
+defineI18nPage(I18N["zh-CN"], "orgs/settings/domains", () => ({ // 组织设置 - 经验证和批准的域名
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27525,9 +28087,9 @@ I18N["zh-CN"]["orgs/settings/domains"] = { // 组织设置 - 经验证和批准�
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/secrets"] = { // 组织设置 - 机密和变量
+defineI18nPage(I18N["zh-CN"], "orgs/settings/secrets", () => ({ // 组织设置 - 机密和变量
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
         ...I18N["zh-CN"]["confirm-access"]["static"],
@@ -27702,10 +28264,10 @@ I18N["zh-CN"]["orgs/settings/secrets"] = { // 组织设置 - 机密和变量
         [/(\d+) selected repositor(y|ies)/, "$1 个选定的仓库"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
-I18N["zh-CN"]["orgs/settings/variables"] = I18N["zh-CN"]["orgs/settings/secrets"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/settings/variables", "orgs/settings/secrets");
 
-I18N["zh-CN"]["orgs/settings/oauth_application_policy"] = { // 组织设置 - 第三方应用访问策略
+defineI18nPage(I18N["zh-CN"], "orgs/settings/oauth_application_policy", () => ({ // 组织设置 - 第三方应用访问策略
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27759,9 +28321,9 @@ I18N["zh-CN"]["orgs/settings/oauth_application_policy"] = { // 组织设置 - �
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/personal-access-token"] = { // 组织设置 - 个人访问令牌
+defineI18nPage(I18N["zh-CN"], "orgs/settings/personal-access-token", () => ({ // 组织设置 - 个人访问令牌
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27881,9 +28443,9 @@ I18N["zh-CN"]["orgs/settings/personal-access-token"] = { // 组织设置 - 个�
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/reminders"] = { // 组织设置 - 定时提醒
+defineI18nPage(I18N["zh-CN"], "orgs/settings/reminders", () => ({ // 组织设置 - 定时提醒
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27904,9 +28466,9 @@ I18N["zh-CN"]["orgs/settings/reminders"] = { // 组织设置 - 定时提醒
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/sponsors-log"] = { // 组织设置 - 赞助日志
+defineI18nPage(I18N["zh-CN"], "orgs/settings/sponsors-log", () => ({ // 组织设置 - 赞助日志
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27928,9 +28490,9 @@ I18N["zh-CN"]["orgs/settings/sponsors-log"] = { // 组织设置 - 赞助日志
         [/This is where you can review activity from ([^ ]+)'s sponsorships./,  "在这里您可以查看 $1 赞助的活动。"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/audit-log"] = { // 组织设置 - 审计日志
+defineI18nPage(I18N["zh-CN"], "orgs/settings/audit-log", () => ({ // 组织设置 - 审计日志
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27975,10 +28537,10 @@ I18N["zh-CN"]["orgs/settings/audit-log"] = { // 组织设置 - 审计日志
         [/Found (\d+) events?/, "找到 $1 个事件"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
-I18N["zh-CN"]["orgs/audit-log/event_settings"] = I18N["zh-CN"]["orgs/settings/audit-log"];
+}));
+defineI18nAlias(I18N["zh-CN"], "orgs/audit-log/event_settings", "orgs/settings/audit-log");
 
-I18N["zh-CN"]["orgs/settings/deleted_repositories"] = { // 组织设置 - 删除的仓库
+defineI18nPage(I18N["zh-CN"], "orgs/settings/deleted_repositories", () => ({ // 组织设置 - 删除的仓库
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -27992,9 +28554,9 @@ I18N["zh-CN"]["orgs/settings/deleted_repositories"] = { // 组织设置 - 删除
         [/No recoverable repositories were found for ([^ ]+)./, "没有发现 $1 中可恢复仓库"],
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/applications"] = { // 组织设置 - OAuth 应用
+defineI18nPage(I18N["zh-CN"], "orgs/settings/applications", () => ({ // 组织设置 - OAuth 应用
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -28008,9 +28570,9 @@ I18N["zh-CN"]["orgs/settings/applications"] = { // 组织设置 - OAuth 应用
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/apps"] = { // 组织设置 - GitHub 应用
+defineI18nPage(I18N["zh-CN"], "orgs/settings/apps", () => ({ // 组织设置 - GitHub 应用
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -28033,9 +28595,9 @@ I18N["zh-CN"]["orgs/settings/apps"] = { // 组织设置 - GitHub 应用
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/settings/publisher"] = { // 组织设置 - GitHub 发布者验证
+defineI18nPage(I18N["zh-CN"], "orgs/settings/publisher", () => ({ // 组织设置 - GitHub 发布者验证
     "static": { // 静态翻译
         ...I18N["zh-CN"]["orgs-settings-menu"]["static"],
 
@@ -28049,9 +28611,9 @@ I18N["zh-CN"]["orgs/settings/publisher"] = { // 组织设置 - GitHub 发布者�
     "regexp": [ // 正则翻译
         ...I18N["zh-CN"]["orgs-public"]["regexp"],
     ],
-};
+}));
 
-I18N["zh-CN"]["projects"] = { // 项目页面(含仓库项目)
+defineI18nPage(I18N["zh-CN"], "projects", () => ({ // 项目页面(含仓库项目)
     "static": { // 静态翻译
         // >>>>>>>>>>>>>>>>>>仓库 公共部分<<<<<<<<<<<<<<<<<<<<<<<<<<<
             // 头部条
@@ -28703,22 +29265,41 @@ I18N["zh-CN"]["projects"] = { // 项目页面(含仓库项目)
             [/Projects/, "项目"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["new/project"] = I18N["zh-CN"]["projects"];
-I18N["zh-CN"]["repository/projects/new"] = I18N["zh-CN"]["projects"];
-I18N["zh-CN"]["repository/projects"] = I18N["zh-CN"]["projects"];
+defineI18nAlias(I18N["zh-CN"], "new/project", "projects");
+defineI18nAlias(I18N["zh-CN"], "repository/projects/new", "projects");
 
-I18N["zh-CN"]["redeem"] = { // 兑换页面
+defineI18nPage(I18N["zh-CN"], "repository/projects", () => ({ // 仓库 - 项目列表
+    ...I18N["zh-CN"]["projects"],
+    "static": {
+        ...I18N["zh-CN"]["projects"]["static"],
+        ...I18N["zh-CN"]["repository/issues-sidebar"]["static"],
+        "Repository projects": "仓库项目",
+        "Search by name…": "按名称搜索…",
+        "Clear search query": "清除搜索内容",
+        "No projects found": "未找到项目",
+        "There are no projects linked to this repository.": "此仓库尚未关联任何项目。",
+        "No closed projects": "暂无已关闭的项目",
+        "No projects matched your search": "没有与搜索条件匹配的项目",
+        "Try a different search term or clear the search to see all": "请更换搜索词，或清除搜索条件以查看所有",
+    },
+    "regexp": [
+        [/^No projects matched “(.+)”$/, "未找到与“$1”匹配的项目"],
+        ...I18N["zh-CN"]["projects"]["regexp"],
+    ],
+}));
+
+defineI18nPage(I18N["zh-CN"], "redeem", () => ({ // 兑换页面
     "static": { // 静态翻译
         "Enter coupon code": "输入优惠券代码",
         "Redeem": "兑换",
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["github-copilot/signup"] = { // GitHub Copilot 个人版获取页面
+defineI18nPage(I18N["zh-CN"], "github-copilot/signup", () => ({ // GitHub Copilot 个人版获取页面
     "static": { // 静态翻译
     ...I18N["zh-CN"]["settings/copilot"]["static"],
 
@@ -28779,9 +29360,9 @@ I18N["zh-CN"]["github-copilot/signup"] = { // GitHub Copilot 个人版获取页�
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["github-copilot/free_signup"] = { // GitHub Copilot 个人免费版获取页面
+defineI18nPage(I18N["zh-CN"], "github-copilot/free_signup", () => ({ // GitHub Copilot 个人免费版获取页面
     "static": { // 静态翻译
 
         "Your AI pair programmer": "您的 AI 编程助理",
@@ -28798,9 +29379,9 @@ I18N["zh-CN"]["github-copilot/free_signup"] = { // GitHub Copilot 个人免费�
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["github-copilot/pro"] = { // GitHub Copilot 专业版适用页面
+defineI18nPage(I18N["zh-CN"], "github-copilot/pro", () => ({ // GitHub Copilot 专业版适用页面
     "static": {
         // https://github.com/github-copilot/pro
             "Try Copilot Pro for 30 days free": "免费试用 Copilot Pro 30 天",
@@ -28851,9 +29432,9 @@ I18N["zh-CN"]["github-copilot/pro"] = { // GitHub Copilot 专业版适用页面
 
     },
     "regexp": [],
-};
+}));
 
-I18N["zh-CN"]["orgs/enterprise_plan"] = { // 企业版订阅页面
+defineI18nPage(I18N["zh-CN"], "orgs/enterprise_plan", () => ({ // 企业版订阅页面
     "static": {
         // https://github.com/organizations/enterprise_plan
             "Pick your trial plan": "选择您的试用计划",
@@ -28868,9 +29449,9 @@ I18N["zh-CN"]["orgs/enterprise_plan"] = { // 企业版订阅页面
     },
     "regexp": [ // 正则翻译
     ],
-};
+}));
 
-I18N["zh-CN"]["codespaces"] = { // 代码空间页面
+defineI18nPage(I18N["zh-CN"], "codespaces", () => ({ // 代码空间页面
     "static": {
         // 顶部
             "Help us improve GitHub Codespaces": "帮助我们改进 GitHub 代码空间",
@@ -29058,9 +29639,9 @@ I18N["zh-CN"]["codespaces"] = { // 代码空间页面
             "Create new codespace": "创建代码空间",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["codespaces/allow_permissions"] = { // 代码空间申请额外权限页面，似乎不可用
+defineI18nPage(I18N["zh-CN"], "codespaces/allow_permissions", () => ({ // 代码空间申请额外权限页面，似乎不可用
     "static": {
         "This codespace is requesting": "该代码空间要求",
         "additional permissions": "额外权限",
@@ -29078,9 +29659,9 @@ I18N["zh-CN"]["codespaces/allow_permissions"] = { // 代码空间申请额外权
     "regexp": [
         [/(\d+) permissions? requested/, "要求 $1 项权限"],
     ],
-};
+}));
 
-I18N["zh-CN"]["developer/register"] = { // 开发者注册
+defineI18nPage(I18N["zh-CN"], "developer/register", () => ({ // 开发者注册
     "static": {
         // https://github.com/developer/register
             // 标题
@@ -29115,9 +29696,9 @@ I18N["zh-CN"]["developer/register"] = { // 开发者注册
     },
     "regexp": [ // 正则匹配
     ],
-};
+}));
 
-I18N["zh-CN"]["features"] = {
+defineI18nPage(I18N["zh-CN"], "features", () => ({
     "static": {
         "The tools you need to build what you want.": "构建您想要的内容所需的工具。",
         // 看板
@@ -29174,9 +29755,9 @@ I18N["zh-CN"]["features"] = {
             "GitHub Features · GitHub": "GitHub 特点 · GitHub",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["status"] = { // GitHub Status
+defineI18nPage(I18N["zh-CN"], "status", () => ({ // GitHub Status
     "static": {
         // https://www.githubstatus.com/
             "Help": "帮助",
@@ -29321,9 +29902,9 @@ I18N["zh-CN"]["status"] = { // GitHub Status
     },
     "regexp": [
     ],
-};
+}));
 
-I18N["zh-CN"]["skills"] = { // https://skills.github.com/
+defineI18nPage(I18N["zh-CN"], "skills", () => ({ // https://skills.github.com/
     "static": { // 静态翻译
         "GitHub Skills": "Github 技能",
             "Learn how to use GitHub with interactive courses designed for beginners and experts.": "通过专为初学者和专家设计的互动课程，学习如何使用 GitHub。",
@@ -29547,9 +30128,9 @@ I18N["zh-CN"]["skills"] = { // https://skills.github.com/
     },
     "regexp": [
     ],
-};
+}));
 
-I18N["zh-CN"]["orgs/sponsoring"] = { // https://github.com/orgs/<org-name>/sponsoring 赞助页
+defineI18nPage(I18N["zh-CN"], "orgs/sponsoring", () => ({ // https://github.com/orgs/<org-name>/sponsoring 赞助页
     "static": {
         //"hasn’t sponsored any users yet.": "尚未赞助任何人。",
         "'s sponsorships": " 的赞助者",
@@ -29581,16 +30162,16 @@ I18N["zh-CN"]["orgs/sponsoring"] = { // https://github.com/orgs/<org-name>/spons
             [/Sponsoring/, "赞助"],
         ],
     },
-};
+}));
 
-I18N["zh-CN"]["organizations/plan"] = {
+defineI18nPage(I18N["zh-CN"], "organizations/plan", () => ({
     "static": {
         "Pick a plan for your organization": "为您的组织选择计划",
     },
     "regexp": [],
-};
+}));
 
-I18N["zh-CN"]["repo-actions-merics-public"] = { // 仓库 - 洞察 - 操作看板公共部分
+defineI18nPage(I18N["zh-CN"], "repo-actions-merics-public", () => ({ // 仓库 - 洞察 - 操作看板公共部分
     "static": {
         ...I18N["zh-CN"]["repository-public"]["static"],
         ...I18N["zh-CN"]["repository-insights-menu"]["static"],
@@ -29716,9 +30297,9 @@ I18N["zh-CN"]["repo-actions-merics-public"] = { // 仓库 - 洞察 - 操作看�
             return '范围：' + periodKey[period];
         }],
     ],
-};
+}));
 
-I18N["zh-CN"]["repository/actions/metrics/usage"] = {
+defineI18nPage(I18N["zh-CN"], "repository/actions/metrics/usage", () => ({
     "static": {
         ...I18N["zh-CN"]["repo-actions-merics-public"]["static"],
 
@@ -29736,9 +30317,9 @@ I18N["zh-CN"]["repository/actions/metrics/usage"] = {
             "Actions usage metrics": "Actions 使用情况",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/actions/metrics/performance"] = {
+defineI18nPage(I18N["zh-CN"], "repository/actions/metrics/performance", () => ({
     "static": {
         ...I18N["zh-CN"]["repo-actions-merics-public"]["static"],
 
@@ -29784,9 +30365,9 @@ I18N["zh-CN"]["repository/actions/metrics/performance"] = {
             "Actions performance metrics": "Actions 数据看板",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["copilot"] = {
+defineI18nPage(I18N["zh-CN"], "copilot", () => ({
     "static": {
         // 错误
             "Conversation failed to load": "加载失败",
@@ -30302,9 +30883,9 @@ I18N["zh-CN"]["copilot"] = {
             "Spaces · GitHub Copilot": "空间 · GitHub Copilot",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["github-copilot/code-review-waitlist"] = {
+defineI18nPage(I18N["zh-CN"], "github-copilot/code-review-waitlist", () => ({
     "static": {
         "Copilot-powered code reviews waitlist": "Copilot 驱动的代码审查候补名单",
 
@@ -30321,9 +30902,9 @@ I18N["zh-CN"]["github-copilot/code-review-waitlist"] = {
     "regexp":[
         [/Thank you! ([^ ]+) is now on the waitlist/, "感谢！$1 已加入候补名单"],
     ],
-};
+}));
 
-I18N["zh-CN"]["spark"] = {
+defineI18nPage(I18N["zh-CN"], "spark", () => ({
     "static": {
         // spark https://github.com/spark
             "Dream it.": "梦想它。",
@@ -30509,16 +31090,16 @@ I18N["zh-CN"]["spark"] = {
         [/(\d+) rows? • (.+)/, "$1 行 • $2"],
         [/Delete \((\d+)\)/, "删除（$1）"],
     ],
-};
+}));
 
-I18N["zh-CN"]["sitemap"] = { // 网站地图页，仅匹配公共部分
+defineI18nPage(I18N["zh-CN"], "sitemap", () => ({ // 网站地图页，仅匹配公共部分
     "static": {
         ...I18N["zh-CN"]["homepage"]["static"],
     },
     "regexp":[],
-};
+}));
 
-I18N["zh-CN"]["education"] = { // 教育页面，申请学生包会用到
+defineI18nPage(I18N["zh-CN"], "education", () => ({ // 教育页面，申请学生包会用到
     "static": {
         ...I18N["zh-CN"]["homepage"]["static"],
         // 顶栏
@@ -30848,9 +31429,9 @@ I18N["zh-CN"]["education"] = { // 教育页面，申请学生包会用到
             "Events - GitHub Education": "事件 - GitHub 教育",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["mcp"] = {
+defineI18nPage(I18N["zh-CN"], "mcp", () => ({
     "static": {
         "Connect models to the real world": "连接模型至真实世界",
             "Servers and tools from the community that connect models to files, APIs, databases, and more.": "来自社区的服务器和工具，可以将模型连接到文件、API、数据库等。",
@@ -30876,9 +31457,9 @@ I18N["zh-CN"]["mcp"] = {
             "MCP Registry": "MCP 互联",
         },
     },
-};
+}));
 
-I18N["zh-CN"]["repository/agents"] = {
+defineI18nPage(I18N["zh-CN"], "repository/agents", () => ({
     "static": {
         // 介绍页面
         "Copilot Coding Agent handles routine tasks so you can focus on core work": "Copilot 编程智能体处理例行任务，让您专注于核心工作",
@@ -30969,9 +31550,242 @@ I18N["zh-CN"]["repository/agents"] = {
         ['p.Blankslate-Description', '将测试、依赖项升级、迁移和维护等工作交给智能体处理，节省您的时间。您可以通过 Copilot Chat、命令行、IDE 创建拉取请求，或直接将议题分配给 Copilot 来开始使用。'],
         ['.BannerDescription', '仅在付费计划中可用。试用 Copilot Pro，可免费 30 天。'],
     ],
+}));
+
+I18N["zh-CN"]["title"] = { // 标题翻译
+    "static": { // 静态翻译
+        "Sign up to GitHub · GitHub": "注册 · GitHub",
+        "Sign in to GitHub · GitHub": "登录 GitHub · GitHub",
+        "Join GitHub · GitHub": "加入 GitHub · GitHub",
+        "Forgot your password? · GitHub": "忘记您的密码了吗？· GitHub",
+        "Forgot your password?": "忘记您的密码了吗？",
+        "GitHub · Where software is built": "GitHub · 软件构建的地方",
+        "Create a New Repository": "新建仓库",
+        "Import a Repository": "导入仓库",
+        "New Project": "创建项目",
+        "Your Repositories": "我的仓库",
+        "Your Projects": "我的项目",
+        "Your Packages": "我的软件包",
+        "Your Stars": "我的星标页面",
+        "Your profile": "个人资料",
+        "Your Achievements": "我的成就",
+        "Your Followers": "我的关注者",
+        "Who You’re Following": "我关注的人",
+        "Account settings": "账户设置",
+        "Appearance": "外观",
+        "Accessibility": "无障碍",
+        "Notification settings": "通知设置",
+        "Billing": "账单",
+        "Email settings": "邮箱设置",
+        "Account security": "账户安全",
+        "SSH and GPG keys": "SSH 与 GPG 密钥",
+        "Credentials": "凭证",
+        "Organizations": "组织",
+        //"Blocked users": "拉黑用户",
+        "Temporary interaction limits": "临时互动限制",
+        "Code review limits": "代码审查限制",
+        "Repositorys": "仓库",
+        "Deleted Packages": "删除的软件包",
+        "Pages": "GitHub Pages",
+        "Saved replies": "快捷回复",
+        "Installed GitHub Apps": "已安装的 GitHub 应用",
+        "Issue search results": "议题搜索结果",
+        "Scheduled reminders": "定时提醒",
+        "Security log": "安全日志",
+        "Sponsorship Log": "赞助日志",
+        "GitHub Apps": "GitHub 应用",
+        "Developer applications": "开发者应用",
+        "Personal Access Tokens": "个人访问令牌",
+        "Register new GitHub App": "注册新 GitHub 应用",
+        "New OAuth Application": "新 OAuth 应用",
+        "Create a new Gist": "创建新代码片段",
+        "Discover gists": "探索代码片段",
+        "Enable two-factor authentication": "启用双因素身份验证",
+        "Manage two-factor authentication": "管理双因素身份验证",
+        "Options": "仓库 · 选项",
+        "Confirm access": "授权访问",
+        "General": "常规",
+        "Manage access": "访问管理",
+        "Branches": "分支",
+        "Tags": "标签",
+        "Webhooks": "Web 钩子",
+        "Environments": "环境",
+        "Security & analysis": "安全性与分析",
+        "Deploy keys": "部署密钥",
+        "Add deploy key": "添加部署密钥",
+        "Actions secrets": "Actions 机密",
+        "Dependabot secrets": "Dependabot 机密",
+        "Configure email notifications": "配置邮件通知",
+        "Community Standards": "社区准则",
+        "General Organization Settings": "常规组织设置",
+        "Member privileges": "成员权限",
+        "Teams": "团队",
+        "Trending repositories on GitHub today": "今日热门仓库",
+        "Trending repositories on GitHub this week": "本周热门仓库",
+        "Trending repositories on GitHub this month": "本月热门仓库",
+        "Repository defaults": "仓库默认值",
+        "Repository search results": "仓库搜索结果",
+        "Runners": "运行器",
+        "Runner Groups": "运行器组",
+        "Packages": "软件包",
+        "Package": "软件包",
+        "Payment Information": "支付信息",
+        "Security": "安全",
+        "Verified & approved domains": "经验证和批准的域名",
+        "Add a Pages verified domain": "添加一个经验证的 GitHub Pages 域名",
+        "Third-party application access policy": "第三方应用访问策略",
+        "Audit log": "审计日志",
+        "Deleted Repositories": "已删除的仓库",
+        "GitHub Publisher Verification": "GitHub 发布者验证",
+        "Notifications": "通知",
+        "Confirm your account recovery settings": "确认您的账户恢复设置",
+        "Your stars": "我的星标",
+        "Your starred repositories": "我的星标仓库",
+        "Your starred topics": "我的星标主题",
+        "Register for the GitHub Developer Program": "注册 GitHub 开发者计划",
+        "Codespaces": "代码空间",
+        "Codespace Templates": "代码空间模版",
+        "Create new codespace": "创建代码空间",
+        "Error": "错误",
+        "Discover gists · GitHub": "探索代码片段 · GitHub",
+        "Explore GitHub Sponsors": "探索 GitHub 赞助者",
+        "Actions Usage Metrics": "Actions 使用情况",
+        "Actions usage metrics": "Actions 使用情况",
+        "Fine-grained Personal Access Tokens": "精细化的个人访问令牌",
+        "Import repository": "导入仓库",
+        "Explore GitHub": "探索 GitHub",
+        //"Rate limit · GitHub": "速率限制 · GitHub",
+        //"GitHub: Let’s build from here · GitHub": "GitHub: 让我们从这里开始",
+        "GitHub · Build and ship software on a single, collaborative platform · GitHub": "GitHub · 在单一协作平台上构建和发布软件",
+        "GitHub · Build and ship software on a single, collaborative platform": "GitHub · 在单一协作平台上构建和发布软件",
+        "Topics on GitHub · GitHub": "GitHub 上的主题",
+        "Code security": "代码安全",
+        "Actions Performance Metrics": "Actions 数据看板",
+        "Actions performance metrics": "Actions 数据看板",
+        "GitHub Sitemap · GitHub": "GitHub 网站地图",
+        "Code search results": "代码搜索结果",
+        "Enterprises": "企业",
+        "Blocked users": "黑名单",
+        "New conversation · GitHub Copilot": "新聊天 · GitHub Copilot",
+        "Models · GitHub Marketplace": "模型 · GitHub 市场",
+        "GitHub Education": "GitHub 教育",
+        "GitHub Student Developer Pack - GitHub Education": "学生开发包 - GitHub 教育",
+        "Get your GitHub benefits - GitHub Education": "获取福利 - GitHub 教育",
+        "Signup to GitHub Copilot": "注册 GitHub Copilot",
+        "Device Activation": "设备激活",
+        "Spending Limit": "支付限额",
+        "Autolink references": "自动链接引用",
+        "Add autolink reference": "添加自动链接引用",
+        "Billing Overview": "账单概览",
+        "Billing Usage": "计费用量",
+        "Budgets": "预算",
+        "Code Security": "代码安全性",
+        "New Fine-grained Personal Access Token": "新建精细化个人访问令牌",
+        "Coding agent": "编程智能体",
+        "Get Started With GitHub Discussions": "开始使用 GitHub 讨论",
+        "MCP Registry": "MCP 互联",
+        "User repositories": "用户仓库",
+    },
+    "regexp": [ // 正则翻译
+        [/Authorized OAuth Apps/, "授权的 OAuth 应用"],
+        [/Authorized GitHub Apps/, "授权的 GitHub 应用"],
+        [/Installed GitHub Apps/, "已安装的 GitHub 应用"],
+        [/Accessibility/, "无障碍"],
+        [/Environments/, "环境"],
+        [/New repository/, "新仓库"],
+        [/([^ ]+) \((.+)\) \/ Repositories/, "$1 / 仓库"], // github 账户名/ 成就
+        [/([^ ]+) \((.+)\) \/ Starred/, "$1($2) / 星标"], // github 账户名（昵称）/ 星标
+        [/Repositories/, "仓库"],
+        [/Starred/, "星标页面"],
+        [/starred repositories/, "星标仓库"],
+        [/starred topics/, "星标主题"],
+        [/starred/, "星标"],
+        [/Commits · ([^ ]+)/, "提交 · $1"],
+        [/New Issue/, "新建议题"],
+        [/Issues?/, "议题"],
+        [/Pull (R|r)equests?/, "拉取请求"],
+        [/Actions secrets · ([^ ]+)/, "Actions 机密 · $1"],
+        [/Actions settings · ([^ ]+)/, "Actions 设置 · $1"],
+        [/Actions/, "Actions"],
+        [/Projects/, "项目"],
+        [/Packages?/, "软件包"],
+        [/Settings · Rulesets/, "设置 · 规则集"],
+        [/Security Overview/, "安全概述"],
+        [/Security Policy/, "安全政策"],
+        [/Security Advisories/, "安全公告"],
+        [/Dependabot alerts/, "Dependabot 警报"],
+        [/Pulse/, "统计"],
+        //[/Contributors to/, "贡献者 ·"],
+        [/Dashboard/, "仪表板"],
+        [/Deployments/, "部署"],
+        [/Community/, "社区"],
+        [/Traffic/, "流量"],
+        [/Commit Activity/, "提交活动"],
+        [/Code frequency/, "代码频率"],
+        [/Created/, "已创建"],
+        [/Dependencies/, "依赖项"],
+        [/Network Dependents/, "网络依赖者"],
+        [/Network Graph/, "网络图"],
+        [/Revisions/,"修订"],
+        [/GitHub Skills Quickstart Guide/, "GitHub 技能快速入门指南"],
+        [/Skills/, "技能"],
+        [/Sponsoring/, "捐助"],
+        [/Stargazers/, "追星者"],
+        [/Forks?/, "复刻"],
+        [/Settings · Tags · ([^ ]+)/, "设置 · 标签 · $1"],
+        [/Tags?/, "标签"],
+        [/Edit release/, "编辑发行版"],
+        [/Releases?/, "发行版"],
+        [/Draft Advisory/, "安全公告草案"],
+        [/Code scanning alerts/, "代码扫描警报"],
+        [/Repository topics/, "仓库主题"],
+        [/Scheduled reminders/, "定时提醒"],
+        [/Sponsorship Log/, "赞助日志"],
+        [/Sponsor @([^ ]+) on GitHub Sponsors/, "在 GitHub 上赞助 $1"],
+        [/OAuth applications/, "OAuth 应用"],
+        [/People · Pending Collaborators/, "成员 · 未决协作者"],
+        [/Members · People · ([^ ]+)/, "成员 · $1"],
+        [/People/, "成员"],
+        [/Outside collaborators/, "外部协作者"],
+        [/New Discussion/, "新讨论"],
+        [/Discussions/, "讨论"],
+        [/Workflow runs/, "工作流运行"],
+        [/Webhooks · Settings/, "Web 钩子 · 设置"],
+        [/Add a code of conduct to/, "添加代码行为准则到"],
+        [/Caches?/, "缓存"],
+        [/Runners?/, "运行器"],
+        [/Attestations?/, "证书"],
+        [/Activit(y|ies)/, "活动"],
+        [/Rate limit/, "速率限制"],
+        [/Comparing/, "比较"],
+        [/History for ([^ ]+)/, "$1 的历史"],
+        [/Compare plans for ([^ ]+)/, "为 $1 比较计划"],
+        [/([^ ]+)’s gists/, "$1 的代码片段"],
+        [/Secret scanning · ([^ ]+)/, "机密扫描 · $1"],
+        [/Dependabot secrets · ([^ ]+)/, "Dependabot 机密 · $1"],
+        [/Contributors to ([^ ]+)/, "贡献者 · $1"],
+        [/([^ ]+) repositories^/, "$1 的仓库"],
+        [/Create new page · ([^ ]+) Wiki/, "新建页面 · $1 的 Wiki"],
+        [/Settings · Branches · ([^ ]+)/, "设置 · 分支 · $1"],
+        [/Webhooks · Settings · ([^ ]+)/, "Web 钩子  · 设置 · $1"],
+        [/Environments · ([^ ]+)/, "环境 · $1"],
+        [/Branches · ([^ ]+)/, "分支 · $1"],
+        [/([^ ]+) · GitHub Topics/, "$1 · GitHub 主题"],
+        [/New release · ([^ ]+)/, "新发行版 · $1"],
+        [/Codespaces secrets · ([^ ]+)/, "代码空间机密 · $1"],
+        [/Dependabot secrets · ([^ ]+)/, "Dependabot 机密 · $1"],
+        [/Invitation to join ([^ ]+)/, "加入 $1 邀请"],
+        [/Security Managers for · ([^ ]+)/, "安全管理员 · $1"],
+        [/New File at \/ · ([^ ]+)/, "新建文件 · $1"],
+        [/Blaming ([^ ]+) at ([^ ]+) · ([^ ]+)/, "追溯 $1（$2） · $3"],
+        [/Deleting ([^ ]+)\/([^ ]+) at ([^ ]+) · ([^ ]+)/, "删除 $3/$2 · $4"], // 简化部分内容
+        [/([^ ]+)'s list \/ (.+)/, "$1 的列表 / $2"],
+        [/([^ ]+) \((.+)\) \/ Achievements/, "$1($2) / 成就"], // github 账户名（昵称）/ 成就
+        [/Teams · ([^ ]+)/, "团队 · $1"],
+        [/Create new team · ([^ ]+)/, "新建团队 · $1"],
+        ["_regexp_end", "end"]
+    ],
 };
-
-
 
 (function (window, document, undefined) {
     'use strict';
