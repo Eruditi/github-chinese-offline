@@ -1,0 +1,38 @@
+name: Validate
+
+# 脚本自检：语法、元数据一致性、版本号一致性、词库结构。
+# 这个仓的两个 LLM 工作流（issue-triage / pr-agent）都需要 Secrets，没配就跳过，
+# 也就是说之前没有任何一条 CI 真正校验过脚本本身。这里补上。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.user.js"
+      - "scripts/**"
+      - "README.md"
+      - ".github/workflows/validate.yml"
+  pull_request:
+    paths:
+      - "*.user.js"
+      - "scripts/**"
+      - "README.md"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 脚本自检
+        run: python scripts/check_userscript.py --strict
