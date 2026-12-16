@@ -1,0 +1,25 @@
+# CodeRabbit 评审配置（V2）
+# 文档：https://docs.coderabbit.ai/reference/configuration
+version: 2
+
+language: "zh-CN"
+tone_instructions: "直说问题和改法，不写客套话；不确定的地方标明「需人工确认」。"
+
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  poem: false
+  review_status: true
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+  path_filters:
+    - "!screenshot.png"
+  path_instructions:
+    - path: "*.user.js"
+      instructions: |
+        - 油猴脚本关注：DOM 选择器脆弱性（页面改版即失效）与找不到节点时的回退、不要静默失败。
+        - 脚本重复注入/重复执行的防护；定时器与 MutationObserver 要能正确清理，避免内存与 CPU 泄漏。
+        - 不发起外部网络请求，不上报用户数据；@match / @grant 声明必须与实际用到的 API 一致。
+        - 版本号与更新检查逻辑要幂等，避免每次都弹窗。
