@@ -56,7 +56,9 @@ python scripts/check_userscript.py          # 只报告
 python scripts/check_userscript.py --strict # 有问题即退出码 1（CI 用）
 ```
 
-检查项：`node --check` 语法、`@grant` 与代码里实际用到的 `GM_*` 是否对应、`@connect` 与实际请求域名是否一致、`@version` 与 README 版本号是否一致、词库同层重复 key（区分「值相同=冗余」与「值不同=后写覆盖前写，前者失效」）。
+检查项：`node --check` 语法、`@grant` 与代码里实际用到的 `GM_*` 是否对应、`@connect` 与实际请求域名是否一致、`@version` 与 README 版本号是否一致、词库同层重复 key（标量：值相同=冗余 / 值不同=后写覆盖前写，前者失效；值是对象或数组：若确属同层，后一块整块覆盖前一块，只提示人工核对、不建议删除）。
+
+脚本自身有回归测试：`python -m unittest discover -s tests`。
 
 ## 版权与许可
 
