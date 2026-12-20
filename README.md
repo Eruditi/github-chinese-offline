@@ -19,9 +19,9 @@
 
 ## 安装
 
-**一键安装**：安装 [Tampermonkey](https://www.tampermonkey.net/) 扩展后，点开 [`GitHub中文化-离线版.user.js`](GitHub中文化-离线版.user.js)，Tampermonkey 会自动弹出安装页，确认即可。
+**一键安装**：安装 [Tampermonkey](https://www.tampermonkey.net/) 扩展后，点开 [`GitHub中文化-离线版.user.js`](https://raw.githubusercontent.com/Eruditi/github-chinese-offline/main/GitHub%E4%B8%AD%E6%96%87%E5%8C%96-%E7%A6%BB%E7%BA%BF%E7%89%88.user.js)，Tampermonkey 会自动弹出安装页，确认即可。
 
-**手动安装**：下载本仓库的 [`GitHub中文化-离线版.user.js`](GitHub中文化-离线版.user.js)，打开 Tampermonkey 面板 → 「添加新脚本」→ 粘贴整段内容 → 保存。
+**手动安装**：下载本仓库的 [`GitHub中文化-离线版.user.js`](https://raw.githubusercontent.com/Eruditi/github-chinese-offline/main/GitHub%E4%B8%AD%E6%96%87%E5%8C%96-%E7%A6%BB%E7%BA%BF%E7%89%88.user.js)，打开 Tampermonkey 面板 → 「添加新脚本」→ 粘贴整段内容 → 保存。
 
 安装后访问 GitHub，界面即中文化。
 
