@@ -52298,6 +52298,10 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     let enable_RegExp = GM_getValue("enable_RegExp", 1);
     // 第三方在线翻译开关：默认关闭（离线版默认不外发任何页面文本）
     let enable_OnlineTranslate = GM_getValue("enable_OnlineTranslate", 0);
+    // 增强功能开关（v1.3.0 新增）
+    let enable_NewTab = GM_getValue("enable_NewTab", true);
+    let enable_AutoLoad = GM_getValue("enable_AutoLoad", true);
+    let enable_ImagePreview = GM_getValue("enable_ImagePreview", true);
 
     // 仓库简介元素的选择器：兼容经典 UI、新版 React UI 与当前 About 侧栏（issue #811）
     const REPOSITORY_DESC_SELECTOR = [
@@ -53196,7 +53200,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     // == 增强功能（v1.3.0 新增，灵感来自 setube/github-chinese）==
 
     // 新标签页打开：站外链接改在新标签页打开
-    let enable_NewTab = GM_getValue("enable_NewTab", true);
     const toggleNewTab = () => {
         enable_NewTab = !enable_NewTab;
         GM_setValue("enable_NewTab", enable_NewTab);
@@ -53207,7 +53210,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     let id3 = GM_registerMenuCommand(`${enable_NewTab ? '关闭' : '开启'}新标签页打开`, toggleNewTab);
 
     // 自动加载：「加载更多」按钮接近视口时自动点击
-    let enable_AutoLoad = GM_getValue("enable_AutoLoad", true);
     const toggleAutoLoad = () => {
         enable_AutoLoad = !enable_AutoLoad;
         GM_setValue("enable_AutoLoad", enable_AutoLoad);
@@ -53218,7 +53220,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     let id4 = GM_registerMenuCommand(`${enable_AutoLoad ? '关闭' : '开启'}自动加载`, toggleAutoLoad);
 
     // 图片预览：单击正文图片弹出预览层
-    let enable_ImagePreview = GM_getValue("enable_ImagePreview", true);
     const toggleImagePreview = () => {
         enable_ImagePreview = !enable_ImagePreview;
         GM_setValue("enable_ImagePreview", enable_ImagePreview);
