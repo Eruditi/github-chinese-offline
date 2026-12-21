@@ -123,89 +123,87 @@ def check_version(meta: dict) -> list:
 
 
 def check_dict(body: str) -> list:
-    """词库结构：同一对象层级内的重复 key（值相同=冗余 / 值不同=冲突）、空译文。"""
+    """词库结构：同一对象层级内的重复 key（值相同=冗余 / 值不同=冲突）、空译文。
+    按 defineI18nPage 切分逐块检查——不同页面类型是独立对象，键不应跨块泄漏。"""
     seg = body[body.find("var I18N = {}") if "var I18N = {}" in body else 0:]
     cut = seg.find("(function (window, document")
     if cut > 0:
         seg = seg[:cut]
     out = []
-    stack = [{}]
-    i, n = 0, len(seg)
-    expect_key = False
-    empty = 0
-    while i < n:
-        c = seg[i]
-        if c == "\n" or c in " \t\r":
-            i += 1
-            continue
-        if c == "/" and i + 1 < n and seg[i + 1] == "/":
-            j = seg.find("\n", i)
-            i = n if j < 0 else j
-            continue
-        if c == "/" and i + 1 < n and seg[i + 1] == "*":
-            j = seg.find("*/", i + 2)
-            i = n if j < 0 else j + 2
-            continue
-        if c in "\"'":
-            q, j, buf = c, i + 1, []
-            while j < n:
-                if seg[j] == "\\":
-                    buf.append(seg[j:j + 2]); j += 2; continue
-                if seg[j] == q:
-                    break
-                buf.append(seg[j]); j += 1
-            val, i = "".join(buf), j + 1
-            k = i
-            while k < n and seg[k] in " \t":
-                k += 1
-            if k < n and seg[k] == ":" and expect_key:
-                # 取冒号后到行尾的原文，用于比对值
-                eol = seg.find("\n", k)
-                raw = seg[k + 1:eol if eol > 0 else n].strip().rstrip(",").strip()
-                d = stack[-1]
-                if val in d:
-                    if raw[:1] in ("{", "["):
-                        # 值是对象/数组：一旦真的同层重复，后一块会整块覆盖前一块，
-                        # 前块的规则一条都不生效。这种不能按「冗余」建议删——删掉的
-                        # 往往是唯一生效的那块。但本脚本按括号栈判断层级，词库里
-                        # 正则/长字符串较多，栈偶有漂移，可能把不同页面对象的同名块
-                        # 误判成同层，所以这里只提示人工核对，不计入失败。
-                        out.append("[提示] 同层重复 key %r 是对象/数组：若确属同一对象，"
-                                   "后一块会整块覆盖前一块（规则全失效，需合并；不要按「冗余」删）"
-                                   % val[:60])
-                    elif d[val] == raw:
-                        out.append("[冗余] 同层重复 key %r，值相同（后者覆盖前者，可删一条）" % val[:60])
+    # Split by defineI18nPage — each block is an independent page type.
+    # If no defineI18nPage found (e.g. test fixtures), process whole segment as one block.
+    parts = re.split(r'defineI18nPage\(I18N\["zh-CN"\],\s*"[^"]+",\s*\(\)\s*=>\s*\(\{', seg)
+    if len(parts) <= 1:
+        parts = [seg]
+    for block in parts[1:] if len(parts) > 1 else [parts[0]]:
+        stack = [{}]
+        i, n = 0, len(block)
+        expect_key = False
+        while i < n:
+            c = block[i]
+            if c == "\n" or c in " \t\r":
+                i += 1
+                continue
+            if c == "/" and i + 1 < n and block[i + 1] == "/":
+                j = block.find("\n", i)
+                i = n if j < 0 else j
+                continue
+            if c == "/" and i + 1 < n and block[i + 1] == "*":
+                j = block.find("*/", i + 2)
+                i = n if j < 0 else j + 2
+                continue
+            if c in "\"'":
+                q, j, buf = c, i + 1, []
+                while j < n:
+                    if block[j] == "\\":
+                        buf.append(block[j:j + 2]); j += 2; continue
+                    if block[j] == q:
+                        break
+                    buf.append(block[j]); j += 1
+                val, i = "".join(buf), j + 1
+                k = i
+                while k < n and block[k] in " \t":
+                    k += 1
+                if k < n and block[k] == ":" and expect_key:
+                    eol = block.find("\n", k)
+                    raw = block[k + 1:eol if eol > 0 else n].strip().rstrip(",").strip()
+                    d = stack[-1]
+                    if val in d:
+                        if raw[:1] in ("{", "["):
+                            out.append("[提示] 同层重复 key %r 是对象/数组：若确属同一对象，"
+                                       "后一块会整块覆盖前一块（规则全失效，需合并；不要按「冗余」删）"
+                                       % val[:60])
+                        elif d[val] == raw:
+                            out.append("[冗余] 同层重复 key %r，值相同（后者覆盖前者，可删一条）" % val[:60])
+                        else:
+                            out.append("[冲突] 同层重复 key %r，值不同：%r → %r（后写生效，前者失效）"
+                                       % (val[:60], d[val][:40], raw[:40]))
                     else:
-                        out.append("[冲突] 同层重复 key %r，值不同：%r → %r（后写生效，前者失效）"
-                                   % (val[:60], d[val][:40], raw[:40]))
-                else:
-                    d[val] = raw
-                # 注意：译成空字符串是词库的正当用法（如 "for" / "of" 这类英文虚词，
-                # 中文里该整词删掉），不是缺陷，所以这里不再统计。
-            continue
-        if c == "/":
-            j = i + 1
-            while j < n and seg[j] not in "/\n":
-                j += 2 if seg[j] == "\\" else 1
-            i = j + 1
-            continue
-        if c in "[{":
-            stack.append({})
-            expect_key = (c == "{")
-            i += 1
-            continue
-        if c in "]}":
-            if len(stack) > 1:
-                stack.pop()
+                        d[val] = raw
+                continue
+            if c == "/":
+                j = i + 1
+                while j < n and block[j] not in "/\n":
+                    j += 2 if block[j] == "\\" else 1
+                i = j + 1
+                continue
+            if c in "[{":
+                stack.append({})
+                expect_key = (c == "{")
+                i += 1
+                continue
+            if c in "]}":
+                if len(stack) > 1:
+                    stack.pop()
+                expect_key = False
+                i += 1
+                continue
+            if c == ",":
+                expect_key = True
+                i += 1
+                continue
             expect_key = False
             i += 1
-            continue
-        if c == ",":
-            expect_key = True
-            i += 1
-            continue
-        expect_key = False
-        i += 1
     return out
 
 

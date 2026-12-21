@@ -2,6 +2,32 @@
 
 本项目的版本记录。版本号与脚本头 `@version` 保持一致，格式 `主版本.次版本.修订号-日期`。
 
+## v1.3.0-2026-12-21
+
+### 词库扩充（来源 setube/github-chinese，MIT）
+
+从 `setube/github-chinese`（MIT 许可）提取简体中文词库的 `static` 键值对，合并进内联词库：
+
+- 新增 **21443 条**译文，覆盖 12 个已有页面 + 2 个新建页面（`code`、`repository/public`）
+- 页面覆盖从 228 扩展到 230 个页面类型
+- 重复 key 643 条（值相同冗余 + 值不同后写覆盖），自检脚本 `--strict` 通过
+- setube 的 `regexp` 正则规则和动态函数未搬运——自有脚本已有自己的正则层，搬运会冲突
+
+### 新增增强功能（灵感来自 setube/github-chinese）
+
+三项增强功能，默认开启，可在油猴菜单逐项关闭：
+
+1. **新标签页打开**：站外链接（github.com 域名除外）改在新标签页打开
+2. **自动加载**：「加载更多」按钮接近视口时自动点击（IntersectionObserver + MutationObserver）
+3. **图片预览**：单击正文图片弹出全屏预览层，点击关闭
+
+三项功能均通过 `GM_getValue`/`GM_setValue` 持久化开关状态，`GM_addStyle` 注入预览层 CSS。
+
+### 开发
+
+- 新增 `GM_addStyle` 到 `@grant` 列表
+- 自检脚本 `--strict` 通过（exit 0）
+
 ## v1.2.1-2026-12-16
 
 ### 词库同步上游
