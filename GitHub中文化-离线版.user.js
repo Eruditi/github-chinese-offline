@@ -4,7 +4,7 @@
 // @description  中文化 GitHub 界面（离线内化版：词库已内置，无需联网加载）。原作者为楼教主(http://www.52cik.com/)、沙漠之子。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog); 2026, 离线内化改造
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.3.0-2026-12-21
+// @version      1.3.1-2026-12-22
 // @author       沙漠之子 / 离线内化改造
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -18,7 +18,6 @@
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
 // @grant        GM_notification
-// @grant        GM_addStyle
 // @connect      www.iflyrec.com
 // @supportURL   https://github.com/Eruditi/github-chinese-offline/issues
 // ==/UserScript==
@@ -35,6 +34,11 @@
 // - v1.2.1 词库同步上游 maboloshi/github-chinese 最新版（gh-pages 2026-12-15）：
 //   新增 3662 条词条、9 个页面（repository/settings、orgs/settings、reported_content、
 //   issue-types、issue-fields 等），并保留本改造自带的页标题翻译
+// - v1.3.0 从 setube/github-chinese（MIT）提取 21443 条词条合并进内联词库；
+//   新增新标签页打开、自动加载、图片预览三项增强功能（默认开启）
+// - v1.3.1 精简增强功能：实测新标签页打开与图片预览对中文化定位无增益，反而干扰浏览
+//   （新标签页误开、预览层遮挡），且额外代码带来 bug 面（v1.3.0 曾因变量作用域写崩
+//   init 导致翻译全失效）。两项已删除，只保留自动加载，且改为默认关闭、需要时在菜单开
 // ----------------------------------------------------------------------------
 
 /*******************************************************************************
@@ -52298,10 +52302,8 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     let enable_RegExp = GM_getValue("enable_RegExp", 1);
     // 第三方在线翻译开关：默认关闭（离线版默认不外发任何页面文本）
     let enable_OnlineTranslate = GM_getValue("enable_OnlineTranslate", 0);
-    // 增强功能开关（v1.3.0 新增）
-    let enable_NewTab = GM_getValue("enable_NewTab", true);
-    let enable_AutoLoad = GM_getValue("enable_AutoLoad", true);
-    let enable_ImagePreview = GM_getValue("enable_ImagePreview", true);
+    // 增强功能开关（v1.3.0 新增）：只保留自动加载，默认关闭，需要时在菜单里开
+    let enable_AutoLoad = GM_getValue("enable_AutoLoad", false);
 
     // 仓库简介元素的选择器：兼容经典 UI、新版 React UI 与当前 About 侧栏（issue #811）
     const REPOSITORY_DESC_SELECTOR = [
@@ -53197,17 +53199,7 @@ I18N["zh-CN"]["title"] = { // 标题翻译
 
         let id2 = GM_registerMenuCommand(`${enable_OnlineTranslate ? '关闭' : '开启'}第三方在线翻译（开启后仓库简介会发到讯飞）`, toggleOnlineTranslate);
 
-    // == 增强功能（v1.3.0 新增，灵感来自 setube/github-chinese）==
-
-    // 新标签页打开：站外链接改在新标签页打开
-    const toggleNewTab = () => {
-        enable_NewTab = !enable_NewTab;
-        GM_setValue("enable_NewTab", enable_NewTab);
-        GM_notification(`已${enable_NewTab ? '开启' : '关闭'}新标签页打开`);
-        GM_unregisterMenuCommand(id3);
-        id3 = GM_registerMenuCommand(`${enable_NewTab ? '关闭' : '开启'}新标签页打开`, toggleNewTab);
-    };
-    let id3 = GM_registerMenuCommand(`${enable_NewTab ? '关闭' : '开启'}新标签页打开`, toggleNewTab);
+    // 自动加载菜单开关（v1.3.1 起仅保留此项，默认关闭）
 
     // 自动加载：「加载更多」按钮接近视口时自动点击
     const toggleAutoLoad = () => {
@@ -53219,16 +53211,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     };
     let id4 = GM_registerMenuCommand(`${enable_AutoLoad ? '关闭' : '开启'}自动加载`, toggleAutoLoad);
 
-    // 图片预览：单击正文图片弹出预览层
-    const toggleImagePreview = () => {
-        enable_ImagePreview = !enable_ImagePreview;
-        GM_setValue("enable_ImagePreview", enable_ImagePreview);
-        GM_notification(`已${enable_ImagePreview ? '开启' : '关闭'}图片预览`);
-        GM_unregisterMenuCommand(id5);
-        id5 = GM_registerMenuCommand(`${enable_ImagePreview ? '关闭' : '开启'}图片预览`, toggleImagePreview);
-    };
-    let id5 = GM_registerMenuCommand(`${enable_ImagePreview ? '关闭' : '开启'}图片预览`, toggleImagePreview);
-
     }
 
     /**
@@ -53236,20 +53218,7 @@ I18N["zh-CN"]["title"] = { // 标题翻译
      */
     function init() {
 
-        // == 增强功能初始化 ==
-        if (enable_NewTab) {
-            document.addEventListener('click', (e) => {
-                const a = e.target.closest('a[href]');
-                if (!a) return;
-                const href = a.getAttribute('href');
-                // 站外链接（https 开头且非 github.com 域名）
-                if (href && href.startsWith('http') && !href.includes('github.com') && !href.includes('githubassets.com') && !href.includes('github.io')) {
-                    e.preventDefault();
-                    window.open(href, '_blank');
-                }
-            }, true);
-        }
-
+        // 自动加载：观察列表里的「加载更多」按钮，接近视口时自动点击（默认关闭，需在菜单开启）
         if (enable_AutoLoad) {
             const observer = new IntersectionObserver((entries) => {
                 for (const entry of entries) {
@@ -53277,33 +53246,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
                 });
             });
             mo.observe(document.body, { childList: true, subtree: true });
-        }
-
-        if (enable_ImagePreview) {
-            GM_addStyle(`
-                .ghco-img-preview-overlay {
-                    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-                    background: rgba(0,0,0,0.9); z-index: 999999;
-                    display: flex; align-items: center; justify-content: center;
-                    cursor: zoom-out;
-                }
-                .ghco-img-preview-overlay img {
-                    max-width: 90vw; max-height: 90vh; object-fit: contain;
-                    box-shadow: 0 0 20px rgba(0,0,0,0.5);
-                }
-            `);
-            document.addEventListener('click', (e) => {
-                const img = e.target.closest('.markdown-body img, .comment-body img, .file img');
-                if (!img || img.width < 100) return;
-                e.preventDefault();
-                const overlay = document.createElement('div');
-                overlay.className = 'ghco-img-preview-overlay';
-                const previewImg = document.createElement('img');
-                previewImg.src = img.src;
-                overlay.appendChild(previewImg);
-                overlay.addEventListener('click', () => overlay.remove());
-                document.body.appendChild(overlay);
-            }, true);
         }
 
         setupReactGlobalNavTranslation();
