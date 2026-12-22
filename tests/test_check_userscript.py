@@ -66,6 +66,17 @@ class CheckDictTest(unittest.TestCase):
         self.assertTrue(issues[0].startswith("[冲突]"), issues[0])
         self.assertIn("值不同", issues[0])
 
+    def test_template_literal_is_not_parsed_as_keys(self):
+        # 反引号模板字符串里的 "b": "1" 不是词库 key；旧逻辑会误报同层冲突
+        issues = cu.check_dict(body(
+            '    "tip": {\n'
+            '        "a": `示例 ${"b": "1", "b": "2"}`,\n'
+            '        "c": "3",\n'
+            '    },\n'
+        ))
+        self.assertEqual(issues, [], issues)
+
+
 
 if __name__ == "__main__":
     unittest.main()
