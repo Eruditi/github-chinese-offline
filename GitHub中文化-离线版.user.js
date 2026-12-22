@@ -53199,7 +53199,7 @@ I18N["zh-CN"]["title"] = { // 标题翻译
 
         let id2 = GM_registerMenuCommand(`${enable_OnlineTranslate ? '关闭' : '开启'}第三方在线翻译（开启后仓库简介会发到讯飞）`, toggleOnlineTranslate);
 
-    // == 增强功能（v1.3.0 新增，v1.3.1 精简为只留自动加载）==
+    // 自动加载菜单开关（v1.3.1 起仅保留此项，默认关闭）
 
     // 自动加载：「加载更多」按钮接近视口时自动点击
     const toggleAutoLoad = () => {
@@ -53218,7 +53218,7 @@ I18N["zh-CN"]["title"] = { // 标题翻译
      */
     function init() {
 
-        // == 增强功能初始化（v1.3.1：只保留自动加载，默认关闭）==
+        // 自动加载：观察列表里的「加载更多」按钮，接近视口时自动点击（默认关闭，需在菜单开启）
         if (enable_AutoLoad) {
             const observer = new IntersectionObserver((entries) => {
                 for (const entry of entries) {
