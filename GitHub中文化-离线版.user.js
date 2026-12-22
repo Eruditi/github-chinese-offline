@@ -4,7 +4,7 @@
 // @description  中文化 GitHub 界面（离线内化版：词库已内置，无需联网加载）。原作者为楼教主(http://www.52cik.com/)、沙漠之子。
 // @copyright    2021, 沙漠之子 (https://maboloshi.github.io/Blog); 2026, 离线内化改造
 // @icon         https://github.githubassets.com/pinned-octocat.svg
-// @version      1.3.1-2026-12-22
+// @version      1.3.2-2026-12-22
 // @author       沙漠之子 / 离线内化改造
 // @license      GPL-3.0
 // @match        https://github.com/*
@@ -12,13 +12,11 @@
 // @match        https://gist.github.com/*
 // @match        https://www.githubstatus.com/*
 // @run-at       document-start
-// @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
 // @grant        GM_notification
-// @connect      www.iflyrec.com
 // @supportURL   https://github.com/Eruditi/github-chinese-offline/issues
 // ==/UserScript==
 
@@ -39,6 +37,9 @@
 // - v1.3.1 精简增强功能：实测新标签页打开与图片预览对中文化定位无增益，反而干扰浏览
 //   （新标签页误开、预览层遮挡），且额外代码带来 bug 面（v1.3.0 曾因变量作用域写崩
 //   init 导致翻译全失效）。两项已删除，只保留自动加载，且改为默认关闭、需要时在菜单开
+// - v1.3.2 删除第三方在线翻译：该功能把仓库简介发到讯飞，与「离线、零外发」定位冲突，
+//   实用性也有限。连带移除网络请求与域名授权——脚本已无任何网络请求，
+//   「离线版」从「默认不外发」变成「结构上无法外发」
 // ----------------------------------------------------------------------------
 
 /*******************************************************************************
@@ -52300,17 +52301,8 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     const lang = I18N.zh ? 'zh' : 'zh-CN'; // 设置默认语言
     let page;
     let enable_RegExp = GM_getValue("enable_RegExp", 1);
-    // 第三方在线翻译开关：默认关闭（离线版默认不外发任何页面文本）
-    let enable_OnlineTranslate = GM_getValue("enable_OnlineTranslate", 0);
     // 增强功能开关（v1.3.0 新增）：只保留自动加载，默认关闭，需要时在菜单里开
     let enable_AutoLoad = GM_getValue("enable_AutoLoad", false);
-
-    // 仓库简介元素的选择器：兼容经典 UI、新版 React UI 与当前 About 侧栏（issue #811）
-    const REPOSITORY_DESC_SELECTOR = [
-        ".f4.tmp-my-3", // 经典 UI
-        'p[class*="SidebarAbout-module_"][class*="_description"]', // 新版 React UI（issue #811）
-        '[class*="borderGrid__"] p[class*="description__"]', // 当前 React UI：About 侧栏内的描述
-    ].join(", ");
 
     function isReactGlobalNavPortalNode(node) {
         const element = node?.nodeType === 1 ? node : node?.parentElement;
@@ -52705,11 +52697,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
                     setTimeout(() => {
                         // 使用 CSS 选择器找到页面上的元素，并将其文本内容替换为预定义的翻译
                         transBySelector();
-                        if (page === "repository") { //仓库简介翻译
-                            transDesc(REPOSITORY_DESC_SELECTOR);
-                        } else if (page === "gist") { // Gist 简介翻译
-                            transDesc(".gist-content [itemprop='about']");
-                        }
                     }, 500);
                 }
             }
@@ -52730,11 +52717,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
                         traverseNode(mutation.target);
                     }
                 });
-            }
-
-            // GitHub 会用 React 动态替换仓库描述节点，旧按钮随节点一起丢失：重新挂载
-            if (page === "repository") {
-                transDesc(REPOSITORY_DESC_SELECTOR);
             }
         });
 
@@ -53070,91 +53052,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
     }
 
     /**
-     * transDesc 函数：为指定的元素添加一个翻译按钮，并为该按钮添加点击事件。
-     * @param {string} el - CSS选择器，用于选择需要添加翻译按钮的元素。
-     */
-    function transDesc(el) {
-        // 第三方在线翻译默认关闭：它会把页面文本 POST 到讯飞，与「离线版」定位冲突
-        if (!enable_OnlineTranslate) {
-            return false;
-        }
-
-        // 使用 CSS 选择器选择元素
-        let element = document.querySelector(el);
-
-        // 如果元素不存在 或者 translate-me 元素已存在，那么直接返回
-        if (!element || document.getElementById('translate-me')) {
-            return false;
-        }
-
-        // 在元素后面插入一个翻译按钮
-        const buttonHTML = `<div id='translate-me' style='color: rgb(27, 149, 224); font-size: small; cursor: pointer'>翻译</div>`;
-        element.insertAdjacentHTML('afterend', buttonHTML);
-        let button = element.nextSibling;
-
-        // 为翻译按钮添加点击事件
-        button.addEventListener('click', () => {
-            // 获取元素的文本内容
-            const desc = element.textContent.trim();
-
-            // 如果文本内容为空，那么直接返回
-            if (!desc) {
-                return false;
-            }
-
-            // 调用 translateDescText 函数进行翻译
-            translateDescText(desc, text => {
-                // 翻译完成后，隐藏翻译按钮，并在元素后面插入翻译结果
-                button.style.display = "none";
-                const resultContainer = document.createElement('span');
-                resultContainer.innerHTML = `<span style='font-size: small'>由 <a target='_blank' style='color:rgb(27, 149, 224);' href='https://www.iflyrec.com/html/translate.html'>讯飞听见</a> 翻译👇</span><br/>`;
-                resultContainer.appendChild(document.createTextNode(text));
-                element.after(resultContainer);
-            });
-        });
-    }
-
-    /**
-     * translateDescText 函数：将指定的文本发送到讯飞的翻译服务进行翻译。
-     * @param {string} text - 需要翻译的文本。
-     * @param {function} callback - 翻译完成后的回调函数，该函数接受一个参数，即翻译后的文本。
-     */
-    function translateDescText(text, callback) {
-        // 使用 GM_xmlhttpRequest 函数发送 HTTP 请求
-        GM_xmlhttpRequest({
-            method: "POST", // 请求方法为 POST
-            url: "https://www.iflyrec.com/TranslationService/v1/textTranslation", // 请求的 URL
-            headers: { // 请求头
-                'Content-Type': 'application/json',
-                'Origin': 'https://www.iflyrec.com',
-            },
-            data: JSON.stringify({
-                "from": "2",
-                "to": "1",
-                "contents": [{
-                    "text": text,
-                    "frontBlankLine": 0
-                }]
-            }), // 请求的数据
-            responseType: "json", // 响应的数据类型为 JSON
-            onload: (res) => {
-                try {
-                    const { status, response } = res;
-                    const translatedText = (status === 200) ? response.biz[0].translateResult : "翻译失败";
-                    callback(translatedText);
-                } catch (error) {
-                    console.error('翻译失败', error);
-                    callback("翻译失败");
-                }
-            },
-            onerror: (error) => {
-                console.error('网络请求失败', error);
-                callback("网络请求失败");
-            }
-        });
-    }
-
-    /**
      * transBySelector 函数：通过 CSS 选择器找到页面上的元素，并将其文本内容替换为预定义的翻译。
      */
     function transBySelector() {
@@ -53188,16 +53085,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
         };
 
         let id = GM_registerMenuCommand(`${enable_RegExp ? '关闭' : '开启'}正则功能`, toggleRegExp);
-
-        const toggleOnlineTranslate = () => {
-            enable_OnlineTranslate = !enable_OnlineTranslate;
-            GM_setValue("enable_OnlineTranslate", enable_OnlineTranslate);
-            GM_notification(`已${enable_OnlineTranslate ? '开启' : '关闭'}第三方在线翻译`);
-            GM_unregisterMenuCommand(id2);
-            id2 = GM_registerMenuCommand(`${enable_OnlineTranslate ? '关闭' : '开启'}第三方在线翻译（开启后仓库简介会发到讯飞）`, toggleOnlineTranslate);
-        };
-
-        let id2 = GM_registerMenuCommand(`${enable_OnlineTranslate ? '关闭' : '开启'}第三方在线翻译（开启后仓库简介会发到讯飞）`, toggleOnlineTranslate);
 
     // 自动加载菜单开关（v1.3.1 起仅保留此项，默认关闭）
 
@@ -53265,11 +53152,6 @@ I18N["zh-CN"]["title"] = { // 标题翻译
             traverseNode(document.body);
             if (page) {
                 transBySelector();
-                if (page === "repository") { //仓库简介翻译
-                    transDesc(REPOSITORY_DESC_SELECTOR);
-                } else if (page === "gist") { // Gist 简介翻译
-                    transDesc(".gist-content [itemprop='about']");
-                }
             }
         }, delay));
 
