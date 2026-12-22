@@ -152,7 +152,7 @@ def check_dict(body: str) -> list:
                 j = block.find("*/", i + 2)
                 i = n if j < 0 else j + 2
                 continue
-            if c in "\"'":
+            if c in "\"'`":
                 q, j, buf = c, i + 1, []
                 while j < n:
                     if block[j] == "\\":
