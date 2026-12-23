@@ -35,3 +35,10 @@ def test_no_number_means_no_link():
 def test_only_github_closing_keywords_count():
     assert pr_metadata.closing_issues("Fixes #3\ncloses #4") == {3, 4}
     assert pr_metadata.closing_issues("see #5 for context") == set()
+
+
+def test_other_closing_keyword_does_not_block_linking():
+    """正文关了别的议题（Closes #99），不影响把分支名指向的 #42 补上。"""
+    linked = pr_metadata.referenced_issue({"head": {"ref": "fix/issue-42"}, "title": ""})
+    assert linked == 42
+    assert linked not in pr_metadata.closing_issues("Closes #99")
