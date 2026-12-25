@@ -14,6 +14,7 @@ on:
       - ".github/scripts/**"
       - "tests/**"
       - ".github/dependabot.yml"
+      - ".github/pull_request_template.md"
       - ".github/workflows/*.yml"
       - ".github/workflows/validate.yml"
   pull_request:
