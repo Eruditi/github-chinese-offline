@@ -14,12 +14,8 @@ on:
       - "tests/**"
       - ".github/**"
   pull_request:
-    paths:
-      - "*.user.js"
-      - "scripts/**"
-      - "README.md"
-      - "tests/**"
-      - ".github/**"
+    # 分支保护要求的必过 check 只有这条工作流能给；白名单过滤会让没列进 paths 的改动
+    # （.gitignore、LICENSE 这类根文件）永远等不到 check，PR 直接永久 blocked（#39、#41 两次踩到）。
 
 jobs:
   check:
