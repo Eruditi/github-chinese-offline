@@ -11,21 +11,15 @@ on:
       - "*.user.js"
       - "scripts/**"
       - "README.md"
-      - ".github/scripts/**"
       - "tests/**"
-      - ".github/dependabot.yml"
-      - ".github/pull_request_template.md"
-      - ".github/workflows/*.yml"
-      - ".github/workflows/validate.yml"
+      - ".github/**"
   pull_request:
     paths:
       - "*.user.js"
       - "scripts/**"
       - "README.md"
-      - ".github/scripts/**"
       - "tests/**"
-      - ".github/dependabot.yml"
-      - ".github/workflows/*.yml"
+      - ".github/**"
 
 jobs:
   check:
